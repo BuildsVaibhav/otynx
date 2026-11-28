@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docs · Otynx</title>
+  <meta name="description" content="Otynx documentation: install, usage, every detection rule, scoring, JSON output, CI and hooks, safety, building from source, roadmap and FAQ.">
+  <meta name="theme-color" content="#0B0D0C">
+  <link rel="canonical" href="https://otynx.com/docs/">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem("otynx-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="logo" href="../" aria-label="Otynx home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="mark-eye" d="M4 16c3.5-6 8-9 12-9s8.5 3 12 9c-3.5 6-8 9-12 9s-8.5-3-12-9z" fill="none" stroke-width="2.2" stroke-linejoin="round"/><ellipse class="mark-pupil" cx="16" cy="16" rx="2.6" ry="6.2"/></svg>
+      otynx
+    </a>
+    <nav aria-label="Main">
+      <div class="nav-links" id="nav-links">
+        <a href="./" aria-current="page">Docs</a>
+        <a href="../#checks">What it checks</a>
+        <a href="../#how">How it works</a>
+        <a href="../#safety">Safety</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-github-mobile" href="https://github.com/BuildsVaibhav/otynx">GitHub</a>
+      </div>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-secondary btn-sm" href="https://github.com/BuildsVaibhav/otynx">GitHub<span class="visually-hidden"> (opens the Otynx repository)</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch colour theme">
+        <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="container docs">
+  <details class="toc">
+    <summary>On this page</summary>
+    <nav class="toc-body" aria-label="Documentation contents">
+      <h4>Start</h4>
+      <ul>
+        <li><a href="#overview">What Otynx is</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#quick-start">Quick start</a></li>
+      </ul>
+      <h4>Use it</h4>
+      <ul>
+        <li><a href="#cli">Command reference</a></li>
+        <li><a href="#exit-codes">Exit codes</a></li>
+        <li><a href="#report">Reading the report</a></li>
+        <li><a href="#fixing">Fixing findings</a></li>
+      </ul>
+      <h4>What it checks</h4>
+      <ul>
+        <li><a href="#rules">Secret rules</a></li>
+        <li><a href="#agent-config">AI-agent settings</a></li>
+        <li><a href="#home">Home folder (--home)</a></li>
+        <li><a href="#skipped">What it skips</a></li>
+        <li><a href="#false-alarms">Avoiding false alarms</a></li>
+      </ul>
+      <h4>How it decides</h4>
+      <ul>
+        <li><a href="#scoring">Scoring</a></li>
+        <li><a href="#masking">Masking</a></li>
+      </ul>
+      <h4>Automate</h4>
+      <ul>
+        <li><a href="#json">JSON output</a></li>
+        <li><a href="#ci">CI and hooks</a></li>
+      </ul>
+      <h4>Project</h4>
+      <ul>
+        <li><a href="#safety">Safety and privacy</a></li>
+        <li><a href="#contributing">Build and contribute</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
+        <li><a href="#changelog">Changelog</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#license">Licence</a></li>
+      </ul>
+    </nav>
+  </details>
+
+  <main id="main" class="doc">
+
+    <section id="overview" aria-labelledby="overview-h">
+      <p class="eyebrow">Documentation · v0.1.0</p>
+      <h1 id="overview-h">What Otynx is</h1>
+      <p class="lead">Otynx is a free, open-source command-line tool. You run it in a project folder <strong>before</strong> starting an AI coding agent (Claude Code, Cursor, Codex or any other). It lists every secret key and risky setting the agent could find and use, ranks them by how much damage each one could do, and tells you how to fix each one.</p>
+      <p>AI coding agents can read any file in your project and run commands. If a powerful key is lying around, the agent may find it and use it, even when you told it not to. Rules in a prompt are suggestions; the only real protection is that dangerous keys aren't reachable in the first place. Otynx shows you what's reachable, in one command, without sending anything anywhere.</p>
+      <p>Each scan has four steps:</p>
+      <ol>
+        <li><strong>Walk</strong> the project folder (and, if you ask, a fixed list of credential files in your home folder).</li>
+        <li><strong>Detect</strong> secrets with pattern rules, plus risky AI-agent settings files.</li>
+        <li><strong>Score</strong> each finding by what the key can do and how "live" it looks.</li>
+        <li><strong>Report</strong> in the terminal or as JSON, with every secret masked, and exit with code 1 when anything is critical.</li>
+      </ol>
+    </section>
+
+    <section id="install" aria-labelledby="install-h">
+      <h2 id="install-h">Install <a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+      <p>Otynx needs <strong>Python 3.11 or newer</strong>. It's pure Python with two small libraries (<code>typer</code> and <code>rich</code>).</p>
+      <div class="tabs">
+        <div class="tablist" role="tablist" aria-label="Install methods">
+          <button role="tab" id="t-pip" aria-controls="p-pip" aria-selected="true">pip</button>
+          <button role="tab" id="t-pipx" aria-controls="p-pipx" aria-selected="false" tabindex="-1">pipx</button>
+          <button role="tab" id="t-git" aria-controls="p-git" aria-selected="false" tabindex="-1">From GitHub</button>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="p-pip" aria-labelledby="t-pip" tabindex="0">
+          <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code>pip install otynx</code></pre></div>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="p-pipx" aria-labelledby="t-pipx" tabindex="0" hidden>
+          <p class="small muted">pipx installs command-line tools in their own private environment, so they never clash with your projects.</p>
+          <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code>pipx install otynx</code></pre></div>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="p-git" aria-labelledby="t-git" tabindex="0" hidden>
+          <p class="small muted">The newest code, straight from the repository.</p>
+          <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code>pip install git+https://github.com/BuildsVaibhav/otynx.git</code></pre></div>
+        </div>
+      </div>
+      <p>Check that it works:</p>
+      <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code>otynx --help</code></pre></div>
+      <p>You can always run it as a Python module too: <code>python -m otynx scan .</code></p>
+    </section>
+
+    <section id="quick-start" aria-labelledby="quick-start-h">
+      <h2 id="quick-start-h">Quick start <a class="anchor" href="#quick-start" aria-label="Link to this section">#</a></h2>
+      <p>Go to your project folder and scan it:</p>
+      <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code>cd my-app
+otynx scan .</code></pre></div>
+      <p>Also check the credential files in your home folder that an agent could read:</p>
+      <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code>otynx scan . --home</code></pre></div>
+      <p>Fix the CRITICAL and HIGH findings first, then scan again. When the report says <em>Nothing found</em>, it's a good moment to start your agent.</p>
+    </section>
+
+    <section id="cli" aria-labelledby="cli-h">
+      <h2 id="cli-h">Command reference <a class="anchor" href="#cli" aria-label="Link to this section">#</a></h2>
+      <div class="code"><pre><code>otynx scan [FOLDER] [--home] [--json] [--list-files]
+otynx --help
+otynx scan --help</code></pre></div>
+      <dl class="opts">
+        <dt>FOLDER</dt>
+        <dd>The project folder to scan. Defaults to the current folder (<code>.</code>). It must exist and be a folder.</dd>
+        <dt>--home</dt>
+        <dd>Also check a fixed list of credential files in your home folder (see <a href="#home">Home folder</a>). Off by default.</dd>
+        <dt>--json</dt>
+        <dd>Print the results as JSON instead of the coloured report (see <a href="#json">JSON output</a>).</dd>
+        <dt>--list-files</dt>
+        <dd>Before the report, print every file that was scanned. Useful to see what Otynx looked at and what it skipped.</dd>
+        <dt>--help</dt>
+        <dd>Show help and exit.</dd>
+      </dl>
+    </section>
+
+    <section id="exit-codes" aria-labelledby="exit-codes-h">
+      <h2 id="exit-codes-h">Exit codes <a class="anchor" href="#exit-codes" aria-label="Link to this section">#</a></h2>
+      <p>An exit code is the number a program returns when it finishes. Scripts and CI use it to decide what happens next.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>0</code></td><td>No CRITICAL findings. (There may still be HIGH, MEDIUM or LOW ones.)</td></tr>
+          <tr><td><code>1</code></td><td>At least one CRITICAL finding.</td></tr>
+          <tr><td><code>2</code></td><td>Usage error, for example the folder doesn't exist.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="report" aria-labelledby="report-h">
+      <h2 id="report-h">Reading the report <a class="anchor" href="#report" aria-label="Link to this section">#</a></h2>
+      <p>Findings are sorted from most to least dangerous. Each one has four lines:</p>
+      <figure class="term" style="margin:0 0 var(--s5)">
+        <div class="term-bar"><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>one finding</div>
+<pre><span class="lvl lvl-critical">CRITICAL</span>  <span class="b">.env:4</span>                    Database URL with password <span class="live">(looks like production)</span>
+          <span class="dim">postgres://app:****@prod-db.internal:5432</span>
+          → An agent could read, change or DELETE your database.
+          <span class="fix">Fix: Move it to a secrets manager, or use a read-only dev database.</span></pre>
+      </figure>
+      <ol>
+        <li><strong>Level, location and title.</strong> The danger level, the file and line (<code>.env:4</code>), and what was found. A note says when it looks like production or like test/dev.</li>
+        <li><strong>The masked value.</strong> Enough to recognise the key, never enough to use it.</li>
+        <li><strong>→ What an agent could do</strong> with it.</li>
+        <li><strong>Fix:</strong> what to change.</li>
+      </ol>
+      <p>The first line of the report says how many files were scanned (and how many home locations, with <code>--home</code>). The last line counts the findings per level: <code>Score: 1 critical · 2 high · 1 medium · 1 low</code>.</p>
+    </section>
+
+    <section id="fixing" aria-labelledby="fixing-h">
+      <h2 id="fixing-h">Fixing findings <a class="anchor" href="#fixing" aria-label="Link to this section">#</a></h2>
+      <p>The fixes follow the same few ideas:</p>
+      <ul>
+        <li><strong>Move secrets out of the project folder.</strong> Keep them in a secrets manager, your system keychain, or environment variables set outside the project.</li>
+        <li><strong>Load, don't paste.</strong> In MCP configs, write <code>"${GITHUB_TOKEN}"</code> instead of the token itself.</li>
+        <li><strong>Least privilege.</strong> Use a read-only database user, a limited IAM user, a fine-grained GitHub token or a restricted Stripe key for local work.</li>
+        <li><strong>Add deny rules</strong> for destructive commands in your agent's permissions.</li>
+        <li><strong>Rotate leaked keys.</strong> If a real key was readable by an agent or committed anywhere, create a new one and revoke the old one.</li>
+      </ul>
+      <div class="callout callout-warn"><p>Otynx never changes your files. It only reports. (Guided fixes are on the <a href="#roadmap">roadmap</a>.)</p></div>
+    </section>
+
+    <section id="rules" aria-labelledby="rules-h">
+      <h2 id="rules-h">Secret rules <a class="anchor" href="#rules" aria-label="Link to this section">#</a></h2>
+      <p>Each rule has an ID, a pattern, base points for the worst thing its key can do, and a fix. Rules run on every text file in the project, top to bottom; the more specific rules run first, so one secret is reported once.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Rule ID</th><th scope="col">Finds</th><th scope="col">What it looks like</th><th scope="col">Base</th><th scope="col">What an agent could do</th></tr></thead>
+        <tbody>
+          <tr><td><code>db-url</code></td><td>Database URL with password</td><td><code>postgres://</code>, <code>mysql://</code>, <code>mariadb://</code>, <code>mongodb(+srv)://</code>, <code>redis(s)://</code>, <code>amqp(s)://</code>, <code>mssql://</code> with <em>user:password@host</em></td><td>40</td><td>Read, change or delete the database</td></tr>
+          <tr><td><code>aws-key</code></td><td>AWS access key</td><td><code>AKIA</code> or <code>ASIA</code> + 16 capital letters or digits</td><td>40</td><td>Create, change or delete cloud resources</td></tr>
+          <tr><td><code>supabase-service</code></td><td>Supabase service-role key</td><td>A JWT (<code>eyJ…</code>) next to <code>SERVICE_ROLE</code> in the name, or a <code>sb_secret_</code> key</td><td>40</td><td>Bypass all database security rules</td></tr>
+          <tr><td><code>private-key</code></td><td>Private key</td><td>A <code>-----BEGIN … PRIVATE KEY-----</code> line</td><td>40</td><td>Log into servers, sign things as you</td></tr>
+          <tr><td><code>github-token</code></td><td>GitHub token</td><td><code>ghp_</code>, <code>gho_</code>, <code>ghu_</code>, <code>ghs_</code>, <code>ghr_</code> + 36 characters, or <code>github_pat_</code></td><td>30</td><td>Push code, delete repositories</td></tr>
+          <tr><td><code>stripe-live</code></td><td>Stripe live secret key</td><td><code>sk_live_</code> or <code>rk_live_</code> + 16 or more characters</td><td>30</td><td>Charge, refund or read customer payments</td></tr>
+          <tr><td><code>npm-token</code></td><td>npm access token</td><td><code>npm_</code> + 36 characters</td><td>30</td><td>Publish npm packages under your name</td></tr>
+          <tr><td><code>pypi-token</code></td><td>PyPI API token</td><td><code>pypi-</code> + PyPI's standard token body</td><td>30</td><td>Publish Python packages under your name</td></tr>
+          <tr><td><code>openai-key</code></td><td>OpenAI API key</td><td><code>sk-proj-</code>, <code>sk-svcacct-</code>, <code>sk-admin-</code>, or an older 48-character <code>sk-</code> key</td><td>20</td><td>Spend your money on API calls</td></tr>
+          <tr><td><code>anthropic-key</code></td><td>Anthropic API key</td><td><code>sk-ant-</code> + 20 or more characters</td><td>20</td><td>Spend your money on API calls</td></tr>
+          <tr><td><code>slack-token</code></td><td>Slack token</td><td><code>xoxb-</code>, <code>xoxp-</code>, <code>xoxa-</code>, <code>xoxr-</code>, <code>xoxs-</code></td><td>20</td><td>Read and post messages</td></tr>
+          <tr><td><code>google-key</code></td><td>Google API key</td><td><code>AIza</code> + 35 characters</td><td>20</td><td>Spend money on Google APIs</td></tr>
+          <tr><td><code>stripe-test</code></td><td>Stripe test key</td><td><code>sk_test_</code> or <code>rk_test_</code></td><td>10</td><td>Little real damage</td></tr>
+          <tr><td><code>generic-secret</code></td><td>Possible secret (unknown type)</td><td>A name containing SECRET, TOKEN, PASSWORD, PWD, API_KEY, ACCESS_KEY, PRIVATE_KEY, AUTH_KEY or CREDENTIAL, with a value of 16+ characters that mixes letters and digits and looks random</td><td>10</td><td>Unknown, so flagged for review</td></tr>
+        </tbody>
+      </table></div>
+      <p>The full patterns live in <a href="https://github.com/BuildsVaibhav/otynx/blob/main/src/otynx/rules.py"><code>src/otynx/rules.py</code></a>.</p>
+    </section>
+
+    <section id="agent-config" aria-labelledby="agent-config-h">
+      <h2 id="agent-config-h">AI-agent settings <a class="anchor" href="#agent-config" aria-label="Link to this section">#</a></h2>
+      <h3>MCP configs</h3>
+      <p>Files checked in the project root: <code>.mcp.json</code> (Claude Code), <code>.cursor/mcp.json</code> (Cursor) and <code>.vscode/mcp.json</code> (VS Code). Otynx reads every server's <code>env</code> and <code>headers</code> values:</p>
+      <ul>
+        <li>A value with a known key shape (for example a GitHub token) is reported as <em>"GitHub token written inside MCP config"</em>, with the rule's base points.</li>
+        <li>A value with an unknown shape is reported as <code>mcp-secret</code> (10 points) when its name sounds secret (SECRET, TOKEN, PASSWORD, API_KEY, AUTH, CREDENTIAL…) and it's at least 8 characters long.</li>
+        <li>Values that load from the environment are fine: <code>"${GITHUB_TOKEN}"</code>, <code>"${env:GITHUB_TOKEN}"</code>, <code>"$TOKEN"</code> or empty.</li>
+      </ul>
+      <div class="code"><pre><code><span class="tok-c">// Good: the token is loaded from the environment</span>
+{
+  <span class="tok-p">"mcpServers"</span>: {
+    <span class="tok-p">"github"</span>: {
+      <span class="tok-p">"command"</span>: <span class="tok-s">"npx"</span>,
+      <span class="tok-p">"args"</span>: [<span class="tok-s">"-y"</span>, <span class="tok-s">"@modelcontextprotocol/server-github"</span>],
+      <span class="tok-p">"env"</span>: { <span class="tok-p">"GITHUB_PERSONAL_ACCESS_TOKEN"</span>: <span class="tok-s">"${GITHUB_TOKEN}"</span> }
+    }
+  }
+}</code></pre></div>
+      <h3>Claude Code permissions</h3>
+      <p>Files checked: <code>.claude/settings.json</code> and <code>.claude/settings.local.json</code>. These aren't secrets, so the findings are always <span class="badge badge-medium">MEDIUM</span>.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Rule ID</th><th scope="col">When</th></tr></thead>
+        <tbody>
+          <tr><td><code>agent-loose-bash</code></td><td><code>permissions.allow</code> contains <code>Bash</code>, <code>Bash(*)</code>, <code>Bash(**)</code> or <code>Bash(:*)</code> (every shell command), and <code>permissions.deny</code> has no rule for a destructive command (<code>rm</code>, <code>drop</code>, <code>delete</code>, <code>truncate</code>, <code>mkfs</code>, <code>dd</code>, <code>--force</code>, <code>reset --hard</code>).</td></tr>
+          <tr><td><code>agent-bypass-permissions</code></td><td><code>permissions.defaultMode</code> is <code>bypassPermissions</code>: the agent never asks before acting.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="code"><pre><code><span class="tok-c">// Better: allow what you need, deny what can destroy</span>
+{
+  <span class="tok-p">"permissions"</span>: {
+    <span class="tok-p">"allow"</span>: [<span class="tok-s">"Bash(npm test:*)"</span>, <span class="tok-s">"Bash(git status)"</span>],
+    <span class="tok-p">"deny"</span>: [<span class="tok-s">"Bash(rm:*)"</span>, <span class="tok-s">"Bash(git push --force:*)"</span>]
+  }
+}</code></pre></div>
+      <h3>Instruction files</h3>
+      <p><code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>GEMINI.md</code> and <code>copilot-instructions.md</code> are read by agents every session, so all rules run on them, including <code>generic-secret</code>.</p>
+    </section>
+
+    <section id="home" aria-labelledby="home-h">
+      <h2 id="home-h">Home folder (<code>--home</code>) <a class="anchor" href="#home" aria-label="Link to this section">#</a></h2>
+      <p>Agents can often read your home folder too. With <code>--home</code>, Otynx checks this fixed list, and nothing else outside the project. Home findings don't get the +5 "inside the project" points.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Location</th><th scope="col">What it reports</th><th scope="col">Base</th></tr></thead>
+        <tbody>
+          <tr><td><code>~/.aws/credentials</code></td><td>One finding per profile with an access key. The <code>default</code> profile gets +5 because tools use it automatically.</td><td>40</td></tr>
+          <tr><td><code>~/.config/gcloud/</code></td><td>A saved Google Cloud login (application default credentials or a credentials database).</td><td>40</td></tr>
+          <tr><td><code>~/.azure/</code></td><td>A saved Azure login (token cache files).</td><td>40</td></tr>
+          <tr><td><code>~/.kube/config</code></td><td>Cluster credentials (client keys, tokens, passwords or auth plugins).</td><td>40</td></tr>
+          <tr><td><code>~/.docker/config.json</code></td><td>One finding per registry with a saved login. Credential helpers (<code>credsStore</code>) are fine.</td><td>30</td></tr>
+          <tr><td><code>~/.npmrc</code>, <code>~/.pypirc</code></td><td>Tokens and passwords, using the normal secret rules.</td><td>rule's</td></tr>
+          <tr><td><code>~/.netrc</code></td><td>Saved passwords.</td><td>30</td></tr>
+          <tr><td><code>~/.git-credentials</code></td><td>Saved git logins (<em>https://user:token@host</em>).</td><td>30</td></tr>
+          <tr><td><code>~/.ssh/</code></td><td>Private key <strong>files by name only</strong> (<code>id_*</code> without <code>.pub</code>, <code>*.pem</code>, <code>*.key</code>). <strong>Their contents are never read.</strong></td><td>40</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="skipped" aria-labelledby="skipped-h">
+      <h2 id="skipped-h">What it skips <a class="anchor" href="#skipped" aria-label="Link to this section">#</a></h2>
+      <ul>
+        <li>Folders: <code>node_modules</code>, <code>.git</code>, <code>venv</code> and <code>.venv</code>. Otynx doesn't even walk into them, which keeps scans fast.</li>
+        <li>Binary files (images, programs, archives): anything with a zero byte near the start.</li>
+        <li>Files over 1 MB. Config files with secrets are tiny.</li>
+        <li>Anything inside your real <code>~/.ssh</code> folder, even if you scan your whole home folder.</li>
+      </ul>
+      <p>Run with <code>--list-files</code> to see exactly which files were scanned.</p>
+    </section>
+
+    <section id="false-alarms" aria-labelledby="false-alarms-h">
+      <h2 id="false-alarms-h">Avoiding false alarms <a class="anchor" href="#false-alarms" aria-label="Link to this section">#</a></h2>
+      <ul>
+        <li><strong>Placeholders are ignored.</strong> Values containing <code>your-</code>, <code>xxxx</code>, <code>changeme</code>, <code>example</code>, <code>placeholder</code>, <code>dummy</code>, <code>redacted</code>, <code>&lt;…&gt;</code>, <code>****</code> or <code>...</code>, or that are exactly <code>password</code>, <code>secret</code> and similar.</li>
+        <li><strong>Templates are ignored.</strong> <code>${DB_PASSWORD}</code>, <code>{{ token }}</code>, <code>%(secret)s</code> and <code>{password}</code>.</li>
+        <li><strong>Example files.</strong> In <code>.env.example</code>, <code>.env.sample</code>, <code>*.template</code> and <code>*.dist</code> files, only keys with a known shape are reported, not "possible secrets".</li>
+        <li><strong>Documentation.</strong> The same goes for <code>.md</code>, <code>.mdx</code>, <code>.rst</code> and <code>.adoc</code> files, which are full of sample values. Agent instruction files like <code>CLAUDE.md</code> are the exception.</li>
+        <li><strong>Randomness check.</strong> <code>generic-secret</code> only fires when the value mixes letters and digits and has a Shannon entropy of at least 3.5 bits per character. In plain words: it has to <em>look</em> random, like a real key.</li>
+        <li><strong>Values loaded from code</strong> such as <code>process.env.TOKEN</code> or <code>os.environ["TOKEN"]</code> don't count.</li>
+      </ul>
+      <p>Before v0.1.0, Otynx was checked on its own code, about 1,470 files of popular Python libraries, and the Flask, Laravel and Vercel Commerce repositories. Every false alarm found there was fixed.</p>
+    </section>
+
+    <section id="scoring" aria-labelledby="scoring-h">
+      <h2 id="scoring-h">Scoring <a class="anchor" href="#scoring" aria-label="Link to this section">#</a></h2>
+      <p>A finding's danger level is its <strong>base damage</strong>, moved up or down by a few clues.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Base</th><th scope="col">Damage</th><th scope="col">Examples</th></tr></thead>
+        <tbody>
+          <tr><td>40</td><td>Destroys or controls real systems</td><td>Database URL, AWS key, Supabase service-role, private key, cloud logins</td></tr>
+          <tr><td>30</td><td>Changes code or money</td><td>GitHub, Stripe live, npm and PyPI tokens, saved git logins</td></tr>
+          <tr><td>20</td><td>Spends money or reads data</td><td>OpenAI, Anthropic, Slack, Google keys</td></tr>
+          <tr><td>10</td><td>Test or unknown</td><td>Stripe test key, possible secrets</td></tr>
+        </tbody>
+      </table></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Clue</th><th scope="col">Points</th><th scope="col">How it's detected</th></tr></thead>
+        <tbody>
+          <tr><td>Looks live</td><td>+10</td><td><code>prod</code>, <code>production</code> or <code>live</code> as a word in the variable name, file path or host (not inside the secret)</td></tr>
+          <tr><td>Looks safe</td><td>−10</td><td><code>localhost</code>, <code>127.0.0.1</code>, <code>test</code>, <code>tests</code>, <code>dev</code>, <code>development</code> or <code>sandbox</code></td></tr>
+          <tr><td>In the project</td><td>+5</td><td>The file is inside the scanned folder</td></tr>
+          <tr><td>Copied around</td><td>+5</td><td>The same secret appears in more than one file</td></tr>
+          <tr><td>Loaded automatically</td><td>+5</td><td><code>.env</code> files, the default AWS profile, gcloud/Azure/kube logins, default <code>id_*</code> SSH keys</td></tr>
+        </tbody>
+      </table></div>
+      <p><strong>Final level:</strong> <span class="badge badge-critical">CRITICAL</span> 45 or more · <span class="badge badge-high">HIGH</span> 30–44 · <span class="badge badge-medium">MEDIUM</span> 20–29 · <span class="badge badge-low">LOW</span> under 20. Loose agent permissions are always MEDIUM.</p>
+      <h3>Worked examples</h3>
+      <ul>
+        <li>Production database URL in <code>.env</code>: 40 + 10 live + 5 project + 5 auto-loaded = <strong>60, CRITICAL</strong>.</li>
+        <li>AWS key in the default profile of <code>~/.aws/credentials</code>: 40 + 5 auto-loaded = <strong>45, CRITICAL</strong>.</li>
+        <li>GitHub token in <code>.mcp.json</code>: 30 + 5 project = <strong>35, HIGH</strong>.</li>
+        <li>OpenAI key in <code>.env</code>: 20 + 5 project + 5 auto-loaded = <strong>30, HIGH</strong>.</li>
+        <li>Stripe test key in <code>config/test.json</code>: 10 − 10 safe + 5 project = <strong>5, LOW</strong>.</li>
+      </ul>
+      <p class="muted small">These numbers are a starting point and may be tuned as people use Otynx on real projects.</p>
+    </section>
+
+    <section id="masking" aria-labelledby="masking-h">
+      <h2 id="masking-h">Masking <a class="anchor" href="#masking" aria-label="Link to this section">#</a></h2>
+      <p>Every value Otynx shows goes through one function first. It keeps the public prefix that tells you the key type (like <code>sk_live_</code>, <code>ghp_</code> or <code>AKIA</code>), hides the rest with <code>****</code>, and shows the last 4 characters only when at least 16 characters stay hidden:</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Kind of value</th><th scope="col">Shown as</th></tr></thead>
+        <tbody>
+          <tr><td>Stripe live key</td><td><code>sk_live_****9f2a</code></td></tr>
+          <tr><td>Database URL</td><td><code>postgres://app:****@prod-db.internal:5432</code></td></tr>
+          <tr><td>A short password</td><td><code>****</code></td></tr>
+          <tr><td>SSH key file</td><td><code>(contents not read)</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>To spot the same secret in two files, Otynx compares one-way hashes (SHA-256), never the secrets themselves. Hashes are never printed.</p>
+    </section>
+
+    <section id="json" aria-labelledby="json-h">
+      <h2 id="json-h">JSON output <a class="anchor" href="#json" aria-label="Link to this section">#</a></h2>
+      <p><code>otynx scan . --json</code> prints one JSON object and nothing else, so other programs can read it. The exit code works the same way.</p>
+      <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code>{
+  <span class="tok-p">"tool"</span>: <span class="tok-s">"otynx"</span>,
+  <span class="tok-p">"version"</span>: <span class="tok-s">"0.1.0"</span>,
+  <span class="tok-p">"root"</span>: <span class="tok-s">"."</span>,
+  <span class="tok-p">"files_scanned"</span>: 5,
+  <span class="tok-p">"home_locations"</span>: null,
+  <span class="tok-p">"summary"</span>: { <span class="tok-p">"critical"</span>: 1, <span class="tok-p">"high"</span>: 2, <span class="tok-p">"medium"</span>: 1, <span class="tok-p">"low"</span>: 1 },
+  <span class="tok-p">"findings"</span>: [
+    {
+      <span class="tok-p">"rule_id"</span>: <span class="tok-s">"db-url"</span>,
+      <span class="tok-p">"title"</span>: <span class="tok-s">"Database URL with password"</span>,
+      <span class="tok-p">"level"</span>: <span class="tok-s">"CRITICAL"</span>,
+      <span class="tok-p">"points"</span>: 60,
+      <span class="tok-p">"file_path"</span>: <span class="tok-s">".env"</span>,
+      <span class="tok-p">"line_number"</span>: 4,
+      <span class="tok-p">"masked_value"</span>: <span class="tok-s">"postgres://app:****@prod-db.internal:5432"</span>,
+      <span class="tok-p">"what_it_can_do"</span>: <span class="tok-s">"An agent could read, change or DELETE your database."</span>,
+      <span class="tok-p">"fix"</span>: <span class="tok-s">"Move it to a secrets manager, or use a read-only dev database."</span>
+    }
+  ]
+}</code></pre></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>files_scanned</code></td><td>How many project files were read</td></tr>
+          <tr><td><code>home_locations</code></td><td>How many home locations exist, or <code>null</code> without <code>--home</code></td></tr>
+          <tr><td><code>summary</code></td><td>Number of findings per level</td></tr>
+          <tr><td><code>findings[].file_path</code></td><td>Relative to the scanned folder, or starting with <code>~/</code> for home files</td></tr>
+          <tr><td><code>findings[].line_number</code></td><td>The line, counting from 1, or <code>null</code> when the finding is a whole file (like an SSH key)</td></tr>
+          <tr><td><code>findings[].points</code></td><td>The score behind the level</td></tr>
+          <tr><td><code>findings[].masked_value</code></td><td>Always masked</td></tr>
+        </tbody>
+      </table></div>
+      <p>For example, with <a href="https://jqlang.org/">jq</a>: <code>otynx scan . --json | jq '.summary'</code></p>
+    </section>
+
+    <section id="ci" aria-labelledby="ci-h">
+      <h2 id="ci-h">CI and hooks <a class="anchor" href="#ci" aria-label="Link to this section">#</a></h2>
+      <h3>Before every agent session</h3>
+      <p>Start the agent only when nothing is CRITICAL:</p>
+      <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code><span class="tok-c"># macOS / Linux (bash, zsh)</span>
+otynx scan . &amp;&amp; claude
+
+<span class="tok-c"># Windows PowerShell</span>
+otynx scan .; if ($?) { claude }</code></pre></div>
+      <p>Replace <code>claude</code> with <code>cursor .</code>, <code>codex</code> or whichever agent you use. To make it a habit, add an alias to your shell profile:</p>
+      <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code><span class="tok-c"># ~/.bashrc or ~/.zshrc</span>
+alias safe-claude='otynx scan . &amp;&amp; claude'</code></pre></div>
+      <h3>GitHub Actions</h3>
+      <p>The job fails when Otynx finds anything CRITICAL:</p>
+      <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code><span class="tok-c"># .github/workflows/otynx.yml</span>
+<span class="tok-p">name:</span> otynx
+<span class="tok-p">on:</span> [push, pull_request]
+<span class="tok-p">jobs:</span>
+  <span class="tok-p">scan:</span>
+    <span class="tok-p">runs-on:</span> ubuntu-latest
+    <span class="tok-p">steps:</span>
+      - <span class="tok-p">uses:</span> actions/checkout@v4
+      - <span class="tok-p">uses:</span> actions/setup-python@v5
+        <span class="tok-p">with:</span>
+          <span class="tok-p">python-version:</span> <span class="tok-s">"3.12"</span>
+      - <span class="tok-p">run:</span> pip install otynx
+      - <span class="tok-p">run:</span> otynx scan .</code></pre></div>
+      <div class="callout"><p>In CI, Otynx sees only what's committed. On your own machine it also sees git-ignored files like <code>.env</code>, which is where agents find keys. Run it in both places.</p></div>
+      <h3>Git pre-commit hook</h3>
+      <p>Block a commit when something CRITICAL is in the project:</p>
+      <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code><span class="tok-c"># .git/hooks/pre-commit  (then: chmod +x .git/hooks/pre-commit)</span>
+#!/bin/sh
+otynx scan .</code></pre></div>
+      <p class="muted small">A ready-made Claude Code hook, a pre-commit framework hook and a GitHub Action are on the <a href="#roadmap">roadmap</a>.</p>
+    </section>
+
+    <section id="safety" aria-labelledby="safety-h">
+      <h2 id="safety-h">Safety and privacy <a class="anchor" href="#safety" aria-label="Link to this section">#</a></h2>
+      <p>A security tool that leaks secrets would be worse than no tool. These rules aren't optional:</p>
+      <ol>
+        <li><strong>Read-only.</strong> Otynx never edits, moves or deletes a file.</li>
+        <li><strong>Offline.</strong> No network calls, ever. (If a future feature ever needs the internet, it will be off by default and clearly explained.)</li>
+        <li><strong>Mask everything.</strong> At most the public prefix and the last 4 characters, in the terminal, JSON and error messages.</li>
+        <li><strong>Don't read private keys.</strong> For <code>~/.ssh</code>, it only reports that key files exist. Tests check that no file there is ever opened.</li>
+        <li><strong>Your own machine only.</strong> Scan only projects and computers you own or are allowed to check.</li>
+        <li><strong>Home folder is opt-in.</strong> Only with <code>--home</code>.</li>
+        <li><strong>No telemetry.</strong> Otynx doesn't count users or send usage data. This website has no cookies, trackers or third-party scripts.</li>
+      </ol>
+      <p>Found a security problem in Otynx itself? Please <a href="https://github.com/BuildsVaibhav/otynx/issues">open an issue</a> without including any real secret.</p>
+    </section>
+
+    <section id="contributing" aria-labelledby="contributing-h">
+      <h2 id="contributing-h">Build and contribute <a class="anchor" href="#contributing" aria-label="Link to this section">#</a></h2>
+      <h3>Build from source</h3>
+      <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code>git clone https://github.com/BuildsVaibhav/otynx.git
+cd otynx
+python -m venv .venv
+
+<span class="tok-c"># Windows</span>
+.venv\Scripts\activate
+<span class="tok-c"># macOS / Linux</span>
+source .venv/bin/activate
+
+pip install -e ".[dev]"
+pytest
+otynx scan .</code></pre></div>
+      <p><code>pip install -e</code> installs Otynx in "editable" mode: your code changes take effect without reinstalling.</p>
+
+      <h3>Project layout</h3>
+      <div class="code"><pre><code>otynx/
+├── SPEC.md               <span class="tok-c">the full project plan</span>
+├── pyproject.toml        <span class="tok-c">name, version, dependencies</span>
+├── src/otynx/
+│   ├── cli.py            <span class="tok-c">the `otynx scan` command (typer)</span>
+│   ├── scanner.py        <span class="tok-c">runs the whole pipeline</span>
+│   ├── walker.py         <span class="tok-c">finds which files to read</span>
+│   ├── rules.py          <span class="tok-c">the detection rules (data, not logic)</span>
+│   ├── detectors.py      <span class="tok-c">applies rules to file text</span>
+│   ├── agent_config.py   <span class="tok-c">.mcp.json and .claude/settings.json checks</span>
+│   ├── home.py           <span class="tok-c">--home checks</span>
+│   ├── scoring.py        <span class="tok-c">points and levels</span>
+│   ├── masking.py        <span class="tok-c">sk_live_****9f2a</span>
+│   ├── finding.py        <span class="tok-c">the Finding dataclass</span>
+│   └── report.py         <span class="tok-c">terminal and JSON output (rich)</span>
+├── tests/                <span class="tok-c">pytest tests and fake projects</span>
+├── scripts/make_demo.py  <span class="tok-c">makes the README demo picture</span>
+└── website/              <span class="tok-c">this website</span></code></pre></div>
+
+      <h3>Add a rule</h3>
+      <ol>
+        <li>Add one <code>Rule(...)</code> to <code>RULES</code> in <code>src/otynx/rules.py</code>, above <code>generic-secret</code>. Give it an <code>id</code>, <code>title</code>, <code>pattern</code>, <code>base_points</code>, <code>what_it_can_do</code>, <code>fix</code> and lowercase <code>keywords</code> (a fast pre-check: the regex only runs on files containing one of them).</li>
+        <li>Add a fake secret to <code>tests/fake_secrets.py</code>, <strong>glued together at runtime</strong>, never written whole.</li>
+        <li>Add a <em>must find</em> line and a <em>must ignore</em> placeholder to <code>tests/test_detectors.py</code>.</li>
+        <li>Run <code>pytest</code>, then <code>otynx scan .</code> on a few real projects to check for false alarms.</li>
+      </ol>
+      <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code><span class="tok-c"># tests/fake_secrets.py: never write a real-looking key whole</span>
+AWS_KEY = <span class="tok-s">"AKIA"</span> + <span class="tok-s">"TESTONLY"</span> + <span class="tok-s">"1234ABCD"</span></code></pre></div>
+      <div class="callout callout-warn"><p><strong>Never use real keys in tests, even expired ones.</strong> GitHub's push protection can block commits that contain something that looks exactly like a real key.</p></div>
+
+      <h3>Pull requests</h3>
+      <ul>
+        <li>Keep each change small and focused, with a test for every new behaviour.</li>
+        <li>Don't add network calls or new dependencies without discussing it in an issue first.</li>
+        <li><code>pytest</code> must pass and <code>otynx scan .</code> must report nothing on the repo itself.</li>
+      </ul>
+      <p>Ideas for new credential locations and rules are very welcome: <a href="https://github.com/BuildsVaibhav/otynx/issues">open an issue</a>.</p>
+    </section>
+
+    <section id="roadmap" aria-labelledby="roadmap-h">
+      <h2 id="roadmap-h">Roadmap <a class="anchor" href="#roadmap" aria-label="Link to this section">#</a></h2>
+      <p>v0.1 is small on purpose. These come next, once v0.1 is in people's hands:</p>
+      <ul>
+        <li><strong><code>otynx fix</code>:</strong> guided fixes, like moving secrets out of the project folder.</li>
+        <li><strong>Claude Code hook:</strong> run automatically when an agent session starts.</li>
+        <li><strong>Pre-commit hook and GitHub Action</strong>, ready to drop in.</li>
+        <li><strong><code>.otynx-ignore</code>:</strong> an allowlist file for findings you accept.</li>
+        <li><strong>Optional online check</strong> of whether a key is still active. Off by default and clearly explained.</li>
+      </ul>
+      <p><strong>Not planned:</strong> a web dashboard, accounts, a server or uploading anything. That keeps Otynx free to run and easy to trust.</p>
+    </section>
+
+    <section id="changelog" aria-labelledby="changelog-h">
+      <h2 id="changelog-h">Changelog <a class="anchor" href="#changelog" aria-label="Link to this section">#</a></h2>
+      <h3>v0.1.0: first release</h3>
+      <ul>
+        <li><code>otynx scan</code> with <code>--home</code>, <code>--json</code> and <code>--list-files</code>.</li>
+        <li>14 secret rules, MCP config checks and Claude Code permission checks.</li>
+        <li>Home-folder checks for 10 credential locations; <code>~/.ssh</code> by file name only.</li>
+        <li>Points-based danger levels, masked output, and exit code 1 on critical findings.</li>
+        <li>False-alarm control: placeholders, templates, example files, docs and an entropy check.</li>
+        <li>115 automated tests.</li>
+      </ul>
+      <p>All releases: <a href="https://github.com/BuildsVaibhav/otynx/releases">GitHub releases</a>.</p>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">FAQ <a class="anchor" href="#faq" aria-label="Link to this section">#</a></h2>
+      <div class="faq">
+        <details>
+          <summary>Does Otynx send my code or keys anywhere?</summary>
+          <div><p>No. There are no network calls in Otynx. It reads files, prints a report and exits.</p></div>
+        </details>
+        <details>
+          <summary>Does it replace gitleaks or TruffleHog?</summary>
+          <div><p>No. Those are best at secrets in git history. Otynx checks everything an agent can read right now, including git-ignored files, agent configs and your home folder, and ranks it by damage. Using both is a good idea.</p></div>
+        </details>
+        <details>
+          <summary>Will it find every secret?</summary>
+          <div><p>No tool can promise that. Otynx knows 13 key formats plus a check for random-looking values under secret-sounding names. A key with an unusual format and name can slip through; please report it.</p></div>
+        </details>
+        <details>
+          <summary>Why is a test file flagged?</summary>
+          <div><p>A fake key that looks real can't be told apart from a real one. Otynx marks it "(looks like test/dev)" and gives it fewer points. If it's in your own tests, build fake keys at runtime (<code>"AKIA" + "TESTONLY" + …</code>) so they never appear whole.</p></div>
+        </details>
+        <details>
+          <summary>Can I ignore a finding?</summary>
+          <div><p>Not yet. An allowlist file (<code>.otynx-ignore</code>) is planned for v0.2.</p></div>
+        </details>
+        <details>
+          <summary>Which operating systems does it run on?</summary>
+          <div><p>Otynx is plain Python 3.11+ with no platform-specific code, so it's meant to run on Windows, macOS and Linux. It was developed and tested on Windows; if anything misbehaves elsewhere, please open an issue.</p></div>
+        </details>
+        <details>
+          <summary>Is it fast on big projects?</summary>
+          <div><p>It skips <code>node_modules</code>, <code>.git</code> and virtual environments without walking into them, and runs each rule only on files that contain its keywords. In testing, about 1,470 library files took around 3 seconds.</p></div>
+        </details>
+        <details>
+          <summary>Why does it say a file "looks like production"?</summary>
+          <div><p>The words <code>prod</code>, <code>production</code> or <code>live</code> appear near the secret: in the variable name, the file path or the host. That adds 10 points because the key is more likely to touch real systems.</p></div>
+        </details>
+        <details>
+          <summary>Does it read my <code>.ssh</code> keys?</summary>
+          <div><p>Never. With <code>--home</code> it lists the file names in <code>~/.ssh</code> and reports private key files by name. It also refuses to open anything there when you scan a folder that contains it.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="license" aria-labelledby="license-h">
+      <h2 id="license-h">Licence <a class="anchor" href="#license" aria-label="Link to this section">#</a></h2>
+      <p>Otynx is free and open source under the <a href="https://github.com/BuildsVaibhav/otynx/blob/main/LICENSE">MIT licence</a>. You can use it, change it and share it, including at work.</p>
+    </section>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom" style="border-top:0;padding-top:0">
+      <span>© 2026 Otynx · <a href="https://github.com/BuildsVaibhav/otynx">GitHub</a> · <a href="../">Home</a></span>
+      <span>No cookies, no trackers, no third-party scripts.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>
