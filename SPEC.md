@@ -242,14 +242,14 @@ About 1–2 hours a day gets v0.1 public in 6 weeks. Each week ends with somethi
 
 **Day 0: Claim the name** (do this before writing any real code)
 
-- [ ] Create the GitHub org `keysniff` (or a repo named `keysniff` under your own account)
+- [x] Create the GitHub org `keysniff` (or a repo named `keysniff` under your own account)
 - [ ] Reserve `keysniff` on PyPI by publishing a tiny placeholder package (version 0.0.1). Ask Claude Code to walk you through it, and try TestPyPI first
 - [ ] Buy **keysniff.com** if the price is normal. Add keysniff.dev only if it's cheap
-- [ ] Put `SPEC.md` and `CLAUDE.md` in the repo and make the first commit
+- [x] Put `SPEC.md` and `CLAUDE.md` in the repo and make the first commit
 
 **Week 1: Setup + walk the folder** (learn: functions, `pathlib`, loops)
 
-- [ ] Create a GitHub repo, add `SPEC.md` and `CLAUDE.md`
+- [x] Create a GitHub repo, add `SPEC.md` and `CLAUDE.md`
 - [x] Set up `pyproject.toml`, a virtual environment, and `pytest`
 - [ ] `walker.py`: list every text file in a folder, skipping `node_modules`, `.git`, `venv` and files over 1 MB
 - [ ] Print the file list from a simple `keysniff scan .` command
