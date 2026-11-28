@@ -12,7 +12,7 @@ It scans a folder for secret keys and risky AI-agent settings, ranks them by
 how much damage they could do, and tells you how to fix each one.
 It's read-only, works offline and never sends anything anywhere.
 
-![KeySniff scanning a project with a production database URL, a GitHub token in .mcp.json, loose Claude Code permissions and a Stripe test key](https://raw.githubusercontent.com/HeyDynoz/keysniff/main/docs/demo.svg)
+![KeySniff scanning a project with a production database URL, a GitHub token in .mcp.json, loose Claude Code permissions and a Stripe test key](https://raw.githubusercontent.com/BuildsVaibhav/keysniff/main/docs/demo.svg)
 
 ## Quick start
 
