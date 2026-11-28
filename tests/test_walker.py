@@ -5,8 +5,8 @@ deleted afterwards. We build a tiny fake project in it, then check what
 find_files() returns.
 """
 
-from keysniff import walker
-from keysniff.walker import find_files
+from otynx import walker
+from otynx.walker import find_files
 
 
 def make_file(path, text="hello"):

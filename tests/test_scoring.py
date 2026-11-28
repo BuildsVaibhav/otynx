@@ -1,7 +1,7 @@
 import pytest
 
-from keysniff.finding import Finding
-from keysniff.scoring import level_for, score, score_all
+from otynx.finding import Finding
+from otynx.scoring import level_for, score, score_all
 
 
 def make(**fields) -> Finding:

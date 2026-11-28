@@ -6,12 +6,12 @@ walker.py -> detectors.py + agent_config.py (+ home.py) -> scoring.py
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from keysniff.agent_config import check_agent_configs
-from keysniff.detectors import scan_file
-from keysniff.finding import Finding
-from keysniff.home import check_home
-from keysniff.scoring import score_all
-from keysniff.walker import find_files
+from otynx.agent_config import check_agent_configs
+from otynx.detectors import scan_file
+from otynx.finding import Finding
+from otynx.home import check_home
+from otynx.scoring import score_all
+from otynx.walker import find_files
 
 
 @dataclass

@@ -9,9 +9,9 @@ import json
 from rich.console import Console
 from rich.text import Text
 
-from keysniff import __version__
-from keysniff.scanner import ScanResult
-from keysniff.scoring import LEVEL_ORDER
+from otynx import __version__
+from otynx.scanner import ScanResult
+from otynx.scoring import LEVEL_ORDER
 
 LEVEL_STYLES = {
     "CRITICAL": "bold white on red",
@@ -25,7 +25,7 @@ LOCATION_WIDTH = 26
 
 
 def header(result: ScanResult) -> str:
-    line = f"KeySniff v{__version__}  ·  scanned {result.files_scanned:,} files in {result.root}"
+    line = f"Otynx v{__version__}  ·  scanned {result.files_scanned:,} files in {result.root}"
     if result.home_locations is not None:
         line += f" + {result.home_locations} home locations"
     return line
@@ -73,7 +73,7 @@ def print_report(result: ScanResult, console: Console | None = None) -> None:
 def to_json(result: ScanResult) -> str:
     """The results as JSON text, for other programs (CI, hooks) to read."""
     data = {
-        "tool": "keysniff",
+        "tool": "otynx",
         "version": __version__,
         "root": result.root,
         "files_scanned": result.files_scanned,
