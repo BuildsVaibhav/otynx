@@ -18,7 +18,7 @@ One-line pitch: *"Before you let an AI agent loose in your project, see what it 
 
 The tool is called **Otynx** (command: `otynx`). Tagline: *"Sniff out the keys your AI agent could grab."*
 
-**Renamed on 28 Nov 2026** from the working name KeySniff, because you already own the Otynx domain. On that date `otynx` was free on PyPI, TestPyPI and as a repo name on your GitHub account (BuildsVaibhav).
+**Renamed on 28 Nov 2026** from the working name KeySniff, because you already own the domain **otynx.com**. On that date `otynx` was free on PyPI, TestPyPI and as a repo name on your GitHub account (BuildsVaibhav).
 
 Earlier names that were checked on 25 Nov 2026 and not used: KeySniff (the first working name), SecretHound and Lootproof (backups), ReachCheck (.com and GitHub taken), Armslength (.com, .dev and GitHub taken), AgentReach (only .sh free), Leash (everything taken).
 

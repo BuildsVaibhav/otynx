@@ -38,7 +38,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/BuildsVaibhav/otynx"
+Homepage = "https://otynx.com"
 Repository = "https://github.com/BuildsVaibhav/otynx"
 Issues = "https://github.com/BuildsVaibhav/otynx/issues"
 
