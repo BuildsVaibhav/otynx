@@ -251,7 +251,7 @@ About 1–2 hours a day gets v0.1 public in 6 weeks. Each week ends with somethi
 
 - [x] Create a GitHub repo, add `SPEC.md` and `CLAUDE.md`
 - [x] Set up `pyproject.toml`, a virtual environment, and `pytest`
-- [ ] `walker.py`: list every text file in a folder, skipping `node_modules`, `.git`, `venv` and files over 1 MB
+- [x] `walker.py`: list every text file in a folder, skipping `node_modules`, `.git`, `venv` and files over 1 MB
 - [ ] Print the file list from a simple `keysniff scan .` command
 - [ ] Milestone: you run it on one of your own folders and it prints files
 
