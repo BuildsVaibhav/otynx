@@ -107,6 +107,62 @@
     });
   });
 
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- demo video: plays only while visible, never if you prefer less motion ----
+  var video = document.getElementById("demo-video");
+  var videoToggle = document.querySelector(".demo-toggle");
+  if (video && videoToggle) {
+    video.removeAttribute("controls");   // our own Play/Pause button instead
+    videoToggle.hidden = false;
+    var userPaused = reduceMotion;       // reduced motion: wait for a click
+    function label() { videoToggle.textContent = video.paused ? "Play video" : "Pause video"; }
+    function tryPlay() {
+      var played = video.play();
+      if (played && played.catch) played.catch(function () { label(); });
+    }
+    video.addEventListener("play", label);
+    video.addEventListener("pause", label);
+    videoToggle.addEventListener("click", function () {
+      if (video.paused) { userPaused = false; tryPlay(); } else { userPaused = true; video.pause(); }
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && !userPaused) tryPlay();
+          if (!entry.isIntersecting && !video.paused) video.pause();
+        });
+      }, { threshold: 0.35 }).observe(video);
+    } else if (!userPaused) {
+      tryPlay();
+    }
+    label();
+  }
+
+  // ---- scroll reveal on the home page (staggered, like the video) ----
+  // Only when the page is actually on screen: a background tab may never report
+  // scrolling, and content must never stay hidden.
+  if (!reduceMotion && document.visibilityState === "visible" &&
+      !document.querySelector(".docs") && "IntersectionObserver" in window) {
+    var selectors = [
+      ".hero .container > *", ".section-head", ".demo-frame", ".story > *", ".tier", ".also .panel",
+      ".steps li", ".levels > div", ".example", ".table-wrap", ".promises li", ".split > *",
+      ".faq details", ".cta .container > *",
+    ];
+    var revealer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add("in"); revealer.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    document.querySelectorAll(selectors.join(",")).forEach(function (el) {
+      // Siblings enter one after another, 70 ms apart (capped so lists don't drag).
+      var index = Array.prototype.indexOf.call(el.parentElement.children, el);
+      el.style.setProperty("--reveal-delay", Math.min(index, 6) * 70 + "ms");
+      el.classList.add("reveal");
+      revealer.observe(el);
+    });
+  }
+
   // ---- docs: table of contents ----
   var toc = document.querySelector(".toc");
   if (toc) {
