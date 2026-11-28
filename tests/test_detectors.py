@@ -9,14 +9,14 @@ from fake_secrets import (
     NPM_TOKEN, OPENAI_KEY, PRIVATE_KEY_HEADER, PYPI_TOKEN, SLACK_TOKEN, STRIPE_LIVE,
     STRIPE_TEST, SUPABASE_JWT,
 )
-from keysniff.detectors import (
+from otynx.detectors import (
     find_secrets_in_line,
     is_placeholder,
     scan_file,
     scan_text,
     shannon_entropy,
 )
-from keysniff.rules import RULES
+from otynx.rules import RULES
 
 MUST_FIND = [
     (f"DATABASE_URL=postgres://app:{DB_PASSWORD}@db.internal:5432/shop", "db-url"),

@@ -1,4 +1,4 @@
-"""Make docs/demo.svg: a picture of KeySniff scanning a fake leaky project.
+"""Make docs/demo.svg: a picture of Otynx scanning a fake leaky project.
 
 Run it from the repo root:   python scripts/make_demo.py
 
@@ -19,8 +19,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from fake_secrets import DB_PASSWORD, GITHUB_TOKEN, OPENAI_KEY, STRIPE_TEST  # noqa: E402
 
-from keysniff.report import print_report  # noqa: E402
-from keysniff.scanner import run_scan  # noqa: E402
+from otynx.report import print_report  # noqa: E402
+from otynx.scanner import run_scan  # noqa: E402
 
 
 def write(path: Path, text: str) -> None:
@@ -58,13 +58,13 @@ def main() -> None:
         record=True, file=io.StringIO(), width=124,
         force_terminal=True, color_system="truecolor", legacy_windows=False,
     )
-    console.print("$ keysniff scan ./my-app", style="bold")
+    console.print("$ otynx scan ./my-app", style="bold")
     console.print()
     print_report(result, console)
 
     out = ROOT / "docs" / "demo.svg"
     out.parent.mkdir(exist_ok=True)
-    console.save_svg(str(out), title="keysniff scan ./my-app")
+    console.save_svg(str(out), title="otynx scan ./my-app")
 
     # Safety check: no fake secret may appear in the picture.
     picture = out.read_text(encoding="utf-8")

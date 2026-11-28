@@ -6,8 +6,8 @@ import json
 
 from conftest import write
 from fake_secrets import AWS_KEY, AWS_KEY_2, GENERIC_VALUE, GITHUB_TOKEN, NPM_TOKEN, PYPI_TOKEN
-from keysniff.home import check_home
-from keysniff.scoring import score_all
+from otynx.home import check_home
+from otynx.scoring import score_all
 
 
 def test_empty_home_finds_nothing(tmp_path):
@@ -43,7 +43,7 @@ def test_ssh_keys_are_reported_but_never_opened(tmp_path, monkeypatch):
     real_open = builtins.open
 
     def guarded_open(file, *args, **kwargs):
-        assert ".ssh" not in str(file), f"KeySniff tried to open {file}!"
+        assert ".ssh" not in str(file), f"Otynx tried to open {file}!"
         return real_open(file, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "open", guarded_open)
