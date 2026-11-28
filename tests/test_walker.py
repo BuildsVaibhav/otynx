@@ -5,6 +5,8 @@ deleted afterwards. We build a tiny fake project in it, then check what
 find_files() returns.
 """
 
+import pytest
+
 from otynx import walker
 from otynx.walker import find_files
 
@@ -72,3 +74,19 @@ def test_never_reads_private_folders(tmp_path, monkeypatch):
     found = find_files(tmp_path)
 
     assert names(found, tmp_path) == ["app.py"]
+
+
+def test_never_reads_through_a_shortcut_into_private_folders(tmp_path, monkeypatch):
+    # A project file that is really a shortcut (symlink) to ~/.ssh/id_rsa
+    # must not be opened. (Found in the pre-publish security review.)
+    private = tmp_path / "home" / ".ssh"
+    make_file(private / "id_rsa", "not a real key")
+    monkeypatch.setattr(walker, "NEVER_READ_FOLDERS", [private])
+    project = tmp_path / "project"
+    make_file(project / "app.py")
+    try:
+        (project / "innocent.txt").symlink_to(private / "id_rsa")
+    except OSError:
+        pytest.skip("this computer doesn't allow creating symlinks")
+
+    assert names(find_files(project), project) == ["app.py"]

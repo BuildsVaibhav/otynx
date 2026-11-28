@@ -23,9 +23,20 @@ LEVEL_STYLES = {
 INDENT = " " * 10          # lines up with the text after the level word
 LOCATION_WIDTH = 26
 
+# Characters a booby-trapped project could use to mess with your terminal:
+# control codes (like "erase line" or "move cursor up") that could hide a
+# CRITICAL finding, and invisible text-direction marks that reorder text.
+_UNSAFE = {cp for cp in range(0x20)} | {0x7F} | set(range(0x80, 0xA0)) \
+    | {0x200E, 0x200F} | set(range(0x202A, 0x202F)) | set(range(0x2066, 0x206A))
+
+
+def safe(text: str) -> str:
+    """Replace terminal control codes and direction marks with '?'."""
+    return "".join("?" if ord(char) in _UNSAFE else char for char in text)
+
 
 def header(result: ScanResult) -> str:
-    line = f"Otynx v{__version__}  ·  scanned {result.files_scanned:,} files in {result.root}"
+    line = f"Otynx v{__version__}  ·  scanned {result.files_scanned:,} files in {safe(result.root)}"
     if result.home_locations is not None:
         line += f" + {result.home_locations} home locations"
     return line
@@ -52,19 +63,20 @@ def print_report(result: ScanResult, console: Console | None = None) -> None:
         first = Text()
         first.append(finding.level, style=LEVEL_STYLES[finding.level])
         first.append(" " * (10 - len(finding.level)))
-        location = finding.location
+        # Everything that came from scanned files goes through safe().
+        location = safe(finding.location)
         first.append(location, style="bold")
         first.append(" " * max(LOCATION_WIDTH - len(location), 1))
-        first.append(finding.title)
+        first.append(safe(finding.title))
         if finding.looks_live and not finding.looks_safe:
             first.append(" (looks like production)", style="red")
         elif finding.looks_safe and not finding.looks_live:
             first.append(" (looks like test/dev)", style="dim")
 
         console.print(first)
-        console.print(Text(f"{INDENT}{finding.masked_value}", style="dim"))
-        console.print(Text(f"{INDENT}→ {finding.what_it_can_do}"))
-        console.print(Text(f"{INDENT}Fix: {finding.fix}", style="green"))
+        console.print(Text(f"{INDENT}{safe(finding.masked_value)}", style="dim"))
+        console.print(Text(f"{INDENT}→ {safe(finding.what_it_can_do)}"))
+        console.print(Text(f"{INDENT}Fix: {safe(finding.fix)}", style="green"))
         console.print()
 
     console.print(Text(summary(result), style="bold"))

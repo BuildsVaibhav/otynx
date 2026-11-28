@@ -20,6 +20,7 @@ from otynx.detectors import (
 from otynx.finding import Finding
 from otynx.masking import mask
 from otynx.rules import rule_by_id
+from otynx.walker import is_never_read
 
 # The fixed list of places we check, relative to the home folder.
 HOME_LOCATIONS = (
@@ -60,6 +61,9 @@ def _home_finding(**fields) -> Finding:
 
 
 def _read(path: Path) -> str:
+    # e.g. ~/.npmrc could be a shortcut into ~/.ssh: never open those.
+    if is_never_read(path):
+        return ""
     return path.read_text(encoding="utf-8", errors="replace")
 
 
