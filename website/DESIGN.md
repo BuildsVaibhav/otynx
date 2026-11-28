@@ -76,6 +76,17 @@ Everything else is flat with 1px borders.
 - **Docs layout**: sticky sidebar (table of contents) on desktop, collapsible on phones.
 - **Footer**: links, license, the "your own machine only" line.
 
+## Motion
+
+- **Demo video** (`assets/video/otynx-demo.mp4`, source in `/video`, made with
+  Remotion): plays muted on a loop **only while on screen**, with a Pause/Play
+  button. It never autoplays when the visitor's device asks for reduced motion.
+- **Scroll reveal** on the home page: blocks rise 28px and fade in with an
+  ease-out curve (`cubic-bezier(.16,1,.3,1)`, 0.8s), siblings 70ms apart.
+  It's added by JavaScript only when motion is OK and the page is visible,
+  so content is never hidden without it.
+- No linear motion, no constant movement: things move in, then hold still.
+
 ## Imagery and icons
 
 - The main image is the **real terminal output**, rebuilt in HTML so it's
