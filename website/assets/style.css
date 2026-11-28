@@ -107,7 +107,7 @@ img, svg { display: block; max-width: 100%; }
 /* ---------- nav ---------- */
 .nav {
   position: sticky; top: 0; z-index: 50;
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 .nav-inner { height: var(--nav-h); display: flex; align-items: center; gap: var(--s5); }
@@ -269,6 +269,30 @@ img, svg { display: block; max-width: 100%; }
   .hero { padding: var(--s8) 0 var(--s7); }
   .term pre { font-size: 12px; line-height: 19px; padding: var(--s4); }
 }
+
+/* demo video */
+.demo-frame { position: relative; margin: 0; border: 1px solid var(--term-border); border-radius: var(--r-lg); overflow: hidden; background: var(--term); box-shadow: var(--shadow-term); }
+.demo-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--term); }
+.demo-toggle {
+  position: absolute; right: 16px; bottom: 16px;
+  background: color-mix(in srgb, var(--term) 85%, transparent); color: var(--term-text);
+  border: 1px solid var(--term-border); border-radius: var(--r-sm);
+  font: 600 13px/1 var(--font-mono); padding: 10px 12px; cursor: pointer;
+}
+.demo-toggle:hover { border-color: var(--term-muted); }
+/* phones: a slim bar under the video instead of covering it */
+@media (max-width: 560px) {
+  .demo-toggle { position: static; display: block; width: 100%; border: 0; border-top: 1px solid var(--term-border); border-radius: 0; padding: 12px; background: var(--term); }
+}
+
+/* scroll reveal: site.js adds .reveal only when motion is OK, so without JS everything is visible */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition: opacity .8s cubic-bezier(.16, 1, .3, 1), transform .8s cubic-bezier(.16, 1, .3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.in { opacity: 1; transform: none; }
 
 /* story */
 .story { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s8); align-items: start; }

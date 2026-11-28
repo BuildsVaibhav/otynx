@@ -15,3 +15,10 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Video project (Remotion): installed packages and renders
+video/node_modules/
+video/out/
+
+# Screenshots from browser testing
+.playwright-mcp/
