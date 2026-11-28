@@ -13,7 +13,7 @@ The points system (from SPEC.md, "Risk scoring"):
 
 from collections import defaultdict
 
-from keysniff.finding import Finding
+from otynx.finding import Finding
 
 LIVE_BONUS = 10
 SAFE_PENALTY = 10

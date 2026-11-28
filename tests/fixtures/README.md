@@ -2,9 +2,9 @@
 
 Small fake projects that the tests scan (see "Testing plan" in SPEC.md):
 
-- `clean-app/`: has no secrets at all. KeySniff must find nothing.
+- `clean-app/`: has no secrets at all. Otynx must find nothing.
 - `placeholder-app/`: only placeholder values like `your-key-here`.
-  KeySniff must find nothing.
+  Otynx must find nothing.
 - `leaky-app/`: has fake secrets, so it is **not stored here**. It's
   built at runtime by the `leaky_app` fixture in `tests/conftest.py`.
 

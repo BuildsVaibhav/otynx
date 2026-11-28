@@ -1,4 +1,4 @@
-"""End-to-end tests: run `keysniff scan` like a user would."""
+"""End-to-end tests: run `otynx scan` like a user would."""
 
 import io
 import json
@@ -7,9 +7,9 @@ from rich.console import Console
 from typer.testing import CliRunner
 
 from fake_secrets import DB_PASSWORD, GITHUB_TOKEN, OPENAI_KEY, STRIPE_TEST
-from keysniff.cli import app
-from keysniff.report import print_report
-from keysniff.scanner import run_scan
+from otynx.cli import app
+from otynx.report import print_report
+from otynx.scanner import run_scan
 
 runner = CliRunner()
 LEAKY_SECRETS = [DB_PASSWORD, OPENAI_KEY, GITHUB_TOKEN, STRIPE_TEST]

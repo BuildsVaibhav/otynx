@@ -1,4 +1,4 @@
-"""Find which files KeySniff should look inside.
+"""Find which files Otynx should look inside.
 
 This is step 1 of the assembly line:
 walker.py -> detectors.py -> scoring.py -> report.py

@@ -2,7 +2,7 @@ import json
 
 from conftest import write
 from fake_secrets import GITHUB_TOKEN
-from keysniff.agent_config import check_agent_configs
+from otynx.agent_config import check_agent_configs
 
 
 def mcp(env=None, headers=None, key="mcpServers"):

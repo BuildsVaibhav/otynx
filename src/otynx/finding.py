@@ -1,6 +1,6 @@
-"""The Finding: one thing KeySniff found that an AI agent could misuse.
+"""The Finding: one thing Otynx found that an AI agent could misuse.
 
-Every check in KeySniff returns Findings. Everything else just builds,
+Every check in Otynx returns Findings. Everything else just builds,
 scores or prints them.
 """
 

@@ -12,9 +12,9 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from keysniff.finding import Finding
-from keysniff.masking import mask
-from keysniff.rules import PLACEHOLDER_VALUES, PLACEHOLDER_WORDS, RULES, Rule
+from otynx.finding import Finding
+from otynx.masking import mask
+from otynx.rules import PLACEHOLDER_VALUES, PLACEHOLDER_WORDS, RULES, Rule
 
 # Words near a secret that hint it's real ("live") or harmless ("safe").
 # (?<![a-z]) and (?![a-z]) stop "prod" matching inside "product".
