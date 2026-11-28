@@ -251,39 +251,39 @@ About 1–2 hours a day gets v0.1 public in 6 weeks. Each week ends with somethi
 
 - [x] Create a GitHub repo, add `SPEC.md` and `CLAUDE.md`
 - [x] Set up `pyproject.toml`, a virtual environment, and `pytest`
-- [ ] `walker.py`: list every text file in a folder, skipping `node_modules`, `.git`, `venv` and files over 1 MB
-- [ ] Print the file list from a simple `keysniff scan .` command
-- [ ] Milestone: you run it on one of your own folders and it prints files
+- [x] `walker.py`: list every text file in a folder, skipping `node_modules`, `.git`, `venv` and files over 1 MB
+- [x] Print the file list from a simple `keysniff scan .` command
+- [x] Milestone: you run it on one of your own folders and it prints files
 
 **Week 2: First detectors** (learn: regular expressions, dataclasses)
 
-- [ ] Write the `Finding` dataclass
-- [ ] `rules.py` with the first 5 rules: `db-url`, `aws-key`, `github-token`, `openai-key`, `private-key`
-- [ ] `detectors.py`: read each file line by line and match rules
-- [ ] `masking.py`: never print a full secret
-- [ ] Tests with fake secrets for each rule
-- [ ] Milestone: it finds a fake AWS key in a test folder
+- [x] Write the `Finding` dataclass
+- [x] `rules.py` with the first 5 rules: `db-url`, `aws-key`, `github-token`, `openai-key`, `private-key`
+- [x] `detectors.py`: read each file line by line and match rules
+- [x] `masking.py`: never print a full secret
+- [x] Tests with fake secrets for each rule
+- [x] Milestone: it finds a fake AWS key in a test folder
 
 **Week 3: All rules + false-alarm control** (learn: entropy, edge cases)
 
-- [ ] Add the remaining rules from the Detection rules table
-- [ ] Placeholder skip list (`your-key-here`, `xxxx`, ...)
-- [ ] `generic-secret` with a Shannon-entropy check (how random a string looks)
-- [ ] Run it on 3 real open-source repos and fix the false alarms
+- [x] Add the remaining rules from the Detection rules table
+- [x] Placeholder skip list (`your-key-here`, `xxxx`, ...)
+- [x] `generic-secret` with a Shannon-entropy check (how random a string looks)
+- [x] Run it on 3 real open-source repos and fix the false alarms
 
 **Week 4: Agent configs + home folder** (learn: JSON/YAML parsing, `os.path.expanduser`)
 
-- [ ] `agent_config.py`: secrets inside `.mcp.json` / `.cursor/mcp.json`
-- [ ] Loose-permission check in `.claude/settings.json`
-- [ ] `--home` flag with the fixed list of home locations
-- [ ] Milestone: it flags a fake token inside a test `.mcp.json`
+- [x] `agent_config.py`: secrets inside `.mcp.json` / `.cursor/mcp.json`
+- [x] Loose-permission check in `.claude/settings.json`
+- [x] `--home` flag with the fixed list of home locations
+- [x] Milestone: it flags a fake token inside a test `.mcp.json`
 
 **Week 5: Scoring + report** (learn: `rich`, JSON output, exit codes)
 
-- [ ] `scoring.py` with the points system
-- [ ] `report.py`: coloured, grouped by level, with what-it-can-do + fix lines
-- [ ] `--json` flag and exit code 1 on critical
-- [ ] Milestone: the output looks like the example in "What the tool does"
+- [x] `scoring.py` with the points system
+- [x] `report.py`: coloured, grouped by level, with what-it-can-do + fix lines
+- [x] `--json` flag and exit code 1 on critical
+- [x] Milestone: the output looks like the example in "What the tool does"
 
 **Week 6: Polish + launch** (learn: packaging, writing docs)
 
