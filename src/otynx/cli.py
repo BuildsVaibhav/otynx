@@ -10,7 +10,7 @@ from typing import Annotated
 
 import typer
 
-from otynx.report import print_report, to_json
+from otynx.report import print_report, safe, to_json
 from otynx.scanner import run_scan
 
 app = typer.Typer(
@@ -55,7 +55,7 @@ def scan(
     else:
         if list_files:
             for path in result.scanned_paths:
-                typer.echo(path)
+                typer.echo(safe(path))   # file names can hold terminal control codes
             typer.echo()
         print_report(result)
 

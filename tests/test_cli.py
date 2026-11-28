@@ -89,3 +89,20 @@ def test_home_flag_uses_home_checks(leaky_app, tmp_path):
     result = run_scan(leaky_app, include_home=True, home=fake_home)
     assert result.home_locations == 1
     assert any(f.file_path == "~/.ssh/id_rsa" for f in result.findings)
+
+
+def test_report_strips_terminal_control_codes():
+    # A booby-trapped file name could erase or move lines in your terminal
+    # and hide a finding. (Found in the pre-publish security review.)
+    from otynx.finding import Finding
+    from otynx.scanner import ScanResult
+
+    evil = "\x1b[2K\x1b[1A" + "evil‮.env"
+    finding = Finding(rule_id="x", title="t", file_path=evil, line_number=1, masked_value="m",
+                      what_it_can_do="w", fix="f", points=50, level="CRITICAL")
+    console = Console(file=io.StringIO(), width=200, force_terminal=True)
+    print_report(ScanResult(root=".", files_scanned=1, findings=[finding]), console)
+    text = console.file.getvalue()
+
+    assert "\x1b[2K" not in text and "\x1b[1A" not in text and "‮" not in text
+    assert "?[2K?[1Aevil?.env:1" in text   # each control character became one "?"
