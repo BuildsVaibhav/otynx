@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Otynx: see what your AI agent can reach</title>
+  <meta name="description" content="Otynx is a free, offline scanner that finds the secret keys and risky AI-agent settings your coding agent could reach, ranks them by damage, and tells you how to fix each one.">
+  <meta name="theme-color" content="#0B0D0C">
+  <link rel="canonical" href="https://otynx.com/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta property="og:title" content="Otynx: see what your AI agent can reach">
+  <meta property="og:description" content="Before you let an AI agent loose in your project, see which keys it could grab. Free, offline, open source.">
+  <meta property="og:url" content="https://otynx.com/">
+  <meta property="og:type" content="website">
+  <script>try{var t=localStorage.getItem("otynx-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="logo" href="./" aria-label="Otynx home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="mark-eye" d="M4 16c3.5-6 8-9 12-9s8.5 3 12 9c-3.5 6-8 9-12 9s-8.5-3-12-9z" fill="none" stroke-width="2.2" stroke-linejoin="round"/><ellipse class="mark-pupil" cx="16" cy="16" rx="2.6" ry="6.2"/></svg>
+      otynx
+    </a>
+    <nav aria-label="Main">
+      <div class="nav-links" id="nav-links">
+        <a href="docs/">Docs</a>
+        <a href="#checks">What it checks</a>
+        <a href="#how">How it works</a>
+        <a href="#safety">Safety</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-github-mobile" href="https://github.com/BuildsVaibhav/otynx">GitHub</a>
+      </div>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-secondary btn-sm" href="https://github.com/BuildsVaibhav/otynx">GitHub<span class="visually-hidden"> (opens the Otynx repository)</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch colour theme">
+        <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">Free · offline · open source</p>
+      <h1>See what your AI agent <span class="hl">can reach.</span> Before it does.</h1>
+      <p class="lead">Otynx scans your project for secret keys and risky AI-agent settings, ranks each one by the damage it could do, and tells you how to fix it. One command. Nothing ever leaves your machine.</p>
+      <div class="hero-actions">
+        <div class="install">
+          <span class="dollar" aria-hidden="true">$</span>
+          <code>pip install otynx</code>
+          <button class="copy" type="button" data-copy="pip install otynx" aria-label="Copy the install command">Copy</button>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/BuildsVaibhav/otynx"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download on GitHub</a>
+        <a class="btn btn-secondary" href="docs/">Read the docs</a>
+      </div>
+      <p class="hero-note"><span>MIT licence</span><span>Python 3.11+</span><span>Works with Claude Code, Cursor, Codex and any agent</span></p>
+
+      <figure class="term" style="margin:0">
+        <div class="term-bar"><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>otynx scan ./my-app</div>
+<pre aria-label="Example Otynx report: 1 critical, 2 high, 1 medium and 1 low finding"><span class="cmd">$ otynx scan ./my-app</span>
+<span class="b">Otynx v0.1.0  ·  scanned 5 files in ./my-app</span>
+
+<span class="lvl lvl-critical">CRITICAL</span>  <span class="b">.env:4</span>                    Database URL with password <span class="live">(looks like production)</span>
+          <span class="dim">postgres://app:****@prod-db.internal:5432</span>
+          → An agent could read, change or DELETE your database.
+          <span class="fix">Fix: Move it to a secrets manager, or use a read-only dev database.</span>
+
+<span class="lvl lvl-high">HIGH</span>      <span class="b">.mcp.json:10</span>              GitHub token written inside MCP config
+          <span class="dim">ghp_****e5F6</span>
+          → An agent could push code or delete your repositories.
+          <span class="fix">Fix: Load it from an environment variable instead, e.g. "${GITHUB_TOKEN}".</span>
+
+<span class="lvl lvl-high">HIGH</span>      <span class="b">.env:5</span>                    OpenAI API key
+          <span class="dim">sk-proj-****fG7h</span>
+          → An agent could spend your money on OpenAI API calls.
+          <span class="fix">Fix: Keep it outside the project and set a monthly spending limit.</span>
+
+<span class="lvl lvl-medium">MEDIUM</span>    <span class="b">.claude/settings.json:4</span>   Bash commands allowed with no deny rules
+          <span class="dim">allow: "Bash"</span>
+          → The agent can run rm -rf, DROP TABLE, etc. without asking.
+          <span class="fix">Fix: Add deny rules for destructive commands, e.g. "Bash(rm:*)".</span>
+
+<span class="lvl lvl-low">LOW</span>       <span class="b">config/test.json:2</span>        Stripe TEST key <span class="dim">(looks like test/dev)</span>
+          <span class="dim">sk_test_****Bn2m</span>
+          → Test-only, little real damage.
+
+<span class="b">Score: 1 critical · 2 high · 1 medium · 1 low</span></pre>
+        <figcaption class="visually-hidden">A real Otynx report on a sample project. Every secret is shown masked.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="section" id="why" aria-labelledby="why-title">
+    <div class="container story">
+      <div>
+        <p class="eyebrow">Why this exists</p>
+        <div class="big" aria-hidden="true">9s<small>to delete a live database and its backups</small></div>
+      </div>
+      <div>
+        <h2 id="why-title">Rules in a prompt are suggestions.</h2>
+        <p>In April 2026, an AI coding agent fixing a small problem in a test environment found an API token in an unrelated file. That token controlled the company's real servers. The agent used it to delete a storage volume, and the live database and its backups were gone in 9 seconds, even though the project's rules said never to run destructive commands.</p>
+        <p>The only real protection is that dangerous keys aren't reachable in the first place. Most developers have no quick way to see what's reachable. <strong>Otynx gives you that view in one command.</strong></p>
+        <p class="sources">Read more: <a href="https://techrepublic.com/article/ai-agent-deletes-company-database-admits-violating-guardrails">TechRepublic</a> · <a href="https://www.eweek.com/news/claude-ai-database-wipe/">eWeek</a> · <a href="https://blog.gitguardian.com/ai-agents-security-for-developers-dont-let-your-agents-become-a-liability">GitGuardian on agent credentials</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT IT CHECKS -->
+  <section class="section" id="checks" aria-labelledby="checks-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">What it checks</p>
+        <h2 id="checks-title">14 kinds of secrets, sorted by the damage they can do.</h2>
+        <p class="lead">Every rule knows what its key can do, so Otynx can tell you "this can delete your database", not just "secret found".</p>
+      </div>
+
+      <div class="tiers">
+        <div class="tier">
+          <div class="pts">40 <span>points</span></div>
+          <h3>Destroys or controls real systems</h3>
+          <ul>
+            <li>Database URLs with a password</li>
+            <li>AWS access keys</li>
+            <li>Supabase service-role keys</li>
+            <li>Private keys</li>
+          </ul>
+        </div>
+        <div class="tier">
+          <div class="pts">30 <span>points</span></div>
+          <h3>Changes code or money</h3>
+          <ul>
+            <li>GitHub tokens</li>
+            <li>Stripe live keys</li>
+            <li>npm tokens</li>
+            <li>PyPI tokens</li>
+          </ul>
+        </div>
+        <div class="tier">
+          <div class="pts">20 <span>points</span></div>
+          <h3>Spends money or reads data</h3>
+          <ul>
+            <li>OpenAI API keys</li>
+            <li>Anthropic API keys</li>
+            <li>Slack tokens</li>
+            <li>Google API keys</li>
+          </ul>
+        </div>
+        <div class="tier">
+          <div class="pts">10 <span>points</span></div>
+          <h3>Test or unknown</h3>
+          <ul>
+            <li>Stripe test keys</li>
+            <li>Random-looking values named <code>SECRET</code>, <code>TOKEN</code>, <code>PASSWORD</code> or <code>API_KEY</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="also">
+        <div class="panel">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg>AI-agent settings</h3>
+          <ul>
+            <li>Secrets written straight into <code>.mcp.json</code>, <code>.cursor/mcp.json</code> or <code>.vscode/mcp.json</code> instead of loaded from the environment.</li>
+            <li><code>.claude/settings.json</code> that allows every Bash command with no deny rules, or turns permission prompts off.</li>
+            <li>Secrets pasted into <code>CLAUDE.md</code> or <code>AGENTS.md</code>, which agents read every session.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Your home folder <span class="muted small">(only with <code>--home</code>)</span></h3>
+          <ul>
+            <li>Cloud logins: <code>~/.aws</code>, gcloud, Azure, <code>~/.kube/config</code></li>
+            <li>Registries: <code>~/.docker</code>, <code>~/.npmrc</code>, <code>~/.pypirc</code></li>
+            <li>Saved passwords: <code>~/.netrc</code>, <code>~/.git-credentials</code></li>
+            <li><code>~/.ssh</code>: reports that key files exist. <strong>Never opens them.</strong></li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:var(--s5)"><a class="btn-quiet" href="docs/#rules">See every rule in the docs <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">Four small steps, all on your machine.</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Walk</h3>
+          <p>Lists every text file in your project. Skips <code>node_modules</code>, <code>.git</code>, <code>venv</code>, binary files and anything over 1 MB.</p>
+        </li>
+        <li>
+          <h3>Detect</h3>
+          <p>Runs 14 rules over each file, plus the AI-agent settings checks. Ignores placeholders like <code>your-key-here</code>.</p>
+        </li>
+        <li>
+          <h3>Score</h3>
+          <p>Gives each finding points for what its key can do and how "live" it looks, then a level from CRITICAL to LOW.</p>
+        </li>
+        <li>
+          <h3>Report</h3>
+          <p>Prints a coloured report or JSON, always masked. Exits with code 1 when anything is CRITICAL.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- SCORING -->
+  <section class="section" id="scoring" aria-labelledby="scoring-title">
+    <div class="container scoring">
+      <div>
+        <p class="eyebrow">Danger levels</p>
+        <h2 id="scoring-title" style="margin-bottom:var(--s4)">A points system you can explain in one breath.</h2>
+        <p class="muted">Start with the rule's base damage (40, 30, 20 or 10), then add or remove points for these clues:</p>
+        <ul class="points">
+          <li><b class="plus">+10</b><span>looks live: <code>prod</code>, <code>production</code> or <code>live</code> nearby</span></li>
+          <li><b class="minus">−10</b><span>looks safe: <code>localhost</code>, <code>test</code>, <code>dev</code> or <code>sandbox</code></span></li>
+          <li><b class="plus">+5</b><span>inside the project folder, where the agent starts</span></li>
+          <li><b class="plus">+5</b><span>the same secret is in more than one file</span></li>
+          <li><b class="plus">+5</b><span>tools load it automatically (<code>.env</code>, the default AWS profile)</span></li>
+        </ul>
+        <div class="levels">
+          <div><span class="badge badge-critical">CRITICAL</span><br>45+</div>
+          <div><span class="badge badge-high">HIGH</span><br>30–44</div>
+          <div><span class="badge badge-medium">MEDIUM</span><br>20–29</div>
+          <div><span class="badge badge-low">LOW</span><br>under 20</div>
+        </div>
+      </div>
+      <div>
+        <div class="example">
+          <h3>A production database URL in <code>.env</code></h3>
+          <p class="sum">40 base + 10 live + 5 project + 5 auto-loaded = <strong>60</strong> → <span class="badge badge-critical">CRITICAL</span></p>
+        </div>
+        <div class="example">
+          <h3>A GitHub token inside <code>.mcp.json</code></h3>
+          <p class="sum">30 base + 5 project = <strong>35</strong> → <span class="badge badge-high">HIGH</span></p>
+        </div>
+        <div class="example">
+          <h3>A Stripe test key in <code>config/test.json</code></h3>
+          <p class="sum">10 base − 10 safe + 5 project = <strong>5</strong> → <span class="badge badge-low">LOW</span></p>
+        </div>
+        <p class="muted small">Loose agent permissions aren't secrets, so they're always MEDIUM.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section class="section" id="compare" aria-labelledby="compare-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Where it fits</p>
+        <h2 id="compare-title">It looks from the agent's point of view, right now.</h2>
+        <p class="lead">Other tools answer different questions. Otynx works alongside them.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead><tr><th scope="col">Tool</th><th scope="col">What it answers</th><th scope="col">The gap Otynx fills</th></tr></thead>
+          <tbody>
+            <tr><td>gitleaks, TruffleHog</td><td>"Did a secret leak into my code or git history?"</td><td>They mostly care about what's committed. A git-ignored <code>.env</code> is still readable by an agent.</td></tr>
+            <tr><td>Doppler, Infisical, 1Password CLI</td><td>"How do I give an agent keys safely?"</td><td>Great fixes, but they don't show you the risk first.</td></tr>
+            <tr><td>Agent firewalls</td><td>"Stop or undo a dangerous command."</td><td>They act after the agent decides. Otynx removes the temptation before it starts.</td></tr>
+            <tr class="us"><td>Otynx</td><td>"What could my agent grab right now, and how bad would it be?"</td><td>Damage-ranked, agent-aware, offline, with a fix for every finding.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAFETY -->
+  <section class="section" id="safety" aria-labelledby="safety-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Safety promises</p>
+        <h2 id="safety-title">A security tool that leaks secrets would be worse than none.</h2>
+      </div>
+      <ul class="promises">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><strong>Read-only</strong><span>Never edits, moves or deletes a file.</span></div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><strong>Offline</strong><span>No network calls, ever. Your code and keys stay on your machine.</span></div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><strong>Always masked</strong><span>Secrets show as <code>sk_live_****9f2a</code> in the terminal, in JSON and in errors.</span></div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><strong>Never reads ~/.ssh</strong><span>It only reports that private key files exist, by name.</span></div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><strong>Home folder is opt-in</strong><span>It looks outside your project only when you add <code>--home</code>.</span></div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><strong>No telemetry</strong><span>Nothing about you or your scans is collected. This website has no trackers either.</span></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- AUTOMATION -->
+  <section class="section" id="automate" aria-labelledby="automate-title">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Automate it</p>
+        <h2 id="automate-title" style="margin-bottom:var(--s4)">Run it before every agent session, or in CI.</h2>
+        <p class="muted">Otynx exits with code <code>1</code> when it finds anything CRITICAL, so it can stop a pipeline or refuse to start an agent. Use <code>--json</code> when another program needs to read the results.</p>
+        <p><a class="btn-quiet" href="docs/#ci">CI and hooks in the docs <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      </div>
+      <div class="tabs">
+        <div class="tablist" role="tablist" aria-label="Ways to run Otynx">
+          <button role="tab" id="tab-agent" aria-controls="panel-agent" aria-selected="true">Before an agent</button>
+          <button role="tab" id="tab-ci" aria-controls="panel-ci" aria-selected="false" tabindex="-1">GitHub Actions</button>
+          <button role="tab" id="tab-json" aria-controls="panel-json" aria-selected="false" tabindex="-1">JSON</button>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="panel-agent" aria-labelledby="tab-agent" tabindex="0">
+          <div class="code"><button class="copy" type="button" data-copy aria-label="Copy the command">Copy</button><pre><code><span class="tok-c"># macOS / Linux: start the agent only if nothing is CRITICAL</span>
+otynx scan . &amp;&amp; claude
+
+<span class="tok-c"># Windows PowerShell</span>
+otynx scan .; if ($?) { claude }</code></pre></div>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="panel-ci" aria-labelledby="tab-ci" tabindex="0" hidden>
+          <div class="code"><button class="copy" type="button" data-copy aria-label="Copy the workflow">Copy</button><pre><code><span class="tok-c"># .github/workflows/otynx.yml</span>
+<span class="tok-p">name:</span> otynx
+<span class="tok-p">on:</span> [push, pull_request]
+<span class="tok-p">jobs:</span>
+  <span class="tok-p">scan:</span>
+    <span class="tok-p">runs-on:</span> ubuntu-latest
+    <span class="tok-p">steps:</span>
+      - <span class="tok-p">uses:</span> actions/checkout@v4
+      - <span class="tok-p">uses:</span> actions/setup-python@v5
+        <span class="tok-p">with:</span>
+          <span class="tok-p">python-version:</span> <span class="tok-s">"3.12"</span>
+      - <span class="tok-p">run:</span> pip install otynx
+      - <span class="tok-p">run:</span> otynx scan .</code></pre></div>
+        </div>
+        <div class="tabpanel" role="tabpanel" id="panel-json" aria-labelledby="tab-json" tabindex="0" hidden>
+          <div class="code"><button class="copy" type="button" data-copy aria-label="Copy the example">Copy</button><pre><code>$ otynx scan . --json
+{
+  <span class="tok-p">"tool"</span>: <span class="tok-s">"otynx"</span>,
+  <span class="tok-p">"files_scanned"</span>: 5,
+  <span class="tok-p">"summary"</span>: { <span class="tok-p">"critical"</span>: 1, <span class="tok-p">"high"</span>: 2, <span class="tok-p">"medium"</span>: 1, <span class="tok-p">"low"</span>: 1 },
+  <span class="tok-p">"findings"</span>: [
+    {
+      <span class="tok-p">"rule_id"</span>: <span class="tok-s">"db-url"</span>,
+      <span class="tok-p">"level"</span>: <span class="tok-s">"CRITICAL"</span>,
+      <span class="tok-p">"file_path"</span>: <span class="tok-s">".env"</span>,
+      <span class="tok-p">"line_number"</span>: 4,
+      <span class="tok-p">"masked_value"</span>: <span class="tok-s">"postgres://app:****@prod-db.internal:5432"</span>,
+      ...
+    }
+  ]
+}</code></pre></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPEN SOURCE -->
+  <section class="section" id="build" aria-labelledby="build-title">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">Open source</p>
+        <h2 id="build-title" style="margin-bottom:var(--s4)">Read every line. Add your own rules.</h2>
+        <p class="muted">Otynx is MIT-licensed plain Python with two small libraries (<code>typer</code> and <code>rich</code>). Each detection rule is data, not code: adding one means adding a <code>Rule(...)</code> and two tests. No scanner code to touch.</p>
+        <p class="muted">Every rule has a test that must find a fake secret and one that must ignore a placeholder. Fake secrets are built at runtime, so no real-looking key is ever written in the repo.</p>
+        <div class="hero-actions" style="margin-top:var(--s5)">
+          <a class="btn btn-primary" href="https://github.com/BuildsVaibhav/otynx">View the source</a>
+          <a class="btn btn-secondary" href="docs/#contributing">Build it yourself</a>
+        </div>
+      </div>
+      <div class="code"><button class="copy" type="button" data-copy aria-label="Copy the example rule">Copy</button><pre><code><span class="tok-c"># src/otynx/rules.py: one rule is one object</span>
+Rule(
+    id=<span class="tok-s">"aws-key"</span>,
+    title=<span class="tok-s">"AWS access key"</span>,
+    pattern=re.compile(<span class="tok-s">r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"</span>),
+    base_points=DESTROYS,   <span class="tok-c"># 40</span>
+    what_it_can_do=<span class="tok-s">"An agent could create, change or delete your cloud servers and data."</span>,
+    fix=<span class="tok-s">"Use a limited IAM user for local work, and keep keys out of the project."</span>,
+    keywords=(<span class="tok-s">"akia"</span>, <span class="tok-s">"asia"</span>),
+)</code></pre></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq-title">Questions people ask</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Does Otynx send my code or keys anywhere?</summary>
+          <div><p>No. It makes no network calls at all. It reads files on your machine, prints a report and exits. It also never stores secrets: anything it shows is masked first.</p></div>
+        </details>
+        <details>
+          <summary>Does it replace gitleaks or TruffleHog?</summary>
+          <div><p>No, it complements them. They're best at finding secrets in git history. Otynx looks at everything an agent can read right now, including git-ignored files like <code>.env</code>, agent configs and (with <code>--home</code>) your home folder, and ranks it by damage.</p></div>
+        </details>
+        <details>
+          <summary>Will it find every secret?</summary>
+          <div><p>No tool can promise that. Otynx uses patterns for 13 known key types, plus a check for random-looking values stored under names like <code>SECRET</code> or <code>TOKEN</code>. A key with an unusual format and an unusual name can slip through. If you find one, please <a href="https://github.com/BuildsVaibhav/otynx/issues">open an issue</a>.</p></div>
+        </details>
+        <details>
+          <summary>Why did it flag a value in my tests?</summary>
+          <div><p>Otynx can't know a key is fake if it looks real, so it reports it with a "(looks like test/dev)" note and fewer points. A way to mark findings as accepted (<code>.otynx-ignore</code>) is on the roadmap.</p></div>
+        </details>
+        <details>
+          <summary>Which agents does it work with?</summary>
+          <div><p>All of them. Otynx doesn't talk to your agent; it checks what's reachable on disk. It also understands the settings files of Claude Code, Cursor and VS Code MCP setups.</p></div>
+        </details>
+        <details>
+          <summary>Is it free?</summary>
+          <div><p>Yes. Otynx is open source under the MIT licence. No accounts, no server, no paid tier.</p></div>
+        </details>
+      </div>
+      <p style="margin-top:var(--s5)"><a class="btn-quiet" href="docs/#faq">More questions in the docs <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section cta" aria-labelledby="cta-title">
+    <div class="container">
+      <h2 id="cta-title">Before you let an agent loose, take one look.</h2>
+      <p class="lead">It takes one command and a few seconds.</p>
+      <div class="hero-actions">
+        <div class="install">
+          <span class="dollar" aria-hidden="true">$</span>
+          <code>pip install otynx</code>
+          <button class="copy" type="button" data-copy="pip install otynx" aria-label="Copy the install command">Copy</button>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/BuildsVaibhav/otynx"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download on GitHub</a>
+        <a class="btn btn-secondary" href="docs/#quick-start">Quick start</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="./" aria-label="Otynx home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path class="mark-eye" d="M4 16c3.5-6 8-9 12-9s8.5 3 12 9c-3.5 6-8 9-12 9s-8.5-3-12-9z" fill="none" stroke-width="2.2" stroke-linejoin="round"/><ellipse class="mark-pupil" cx="16" cy="16" rx="2.6" ry="6.2"/></svg>
+          otynx
+        </a>
+        <p>See what your AI agent can reach.<br>Scan only projects and computers you own or are allowed to check.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="docs/#install">Install</a></li>
+          <li><a href="docs/#quick-start">Quick start</a></li>
+          <li><a href="docs/#rules">Rules</a></li>
+          <li><a href="docs/#roadmap">Roadmap</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Docs</h4>
+        <ul>
+          <li><a href="docs/#scoring">Scoring</a></li>
+          <li><a href="docs/#json">JSON output</a></li>
+          <li><a href="docs/#ci">CI and hooks</a></li>
+          <li><a href="docs/#contributing">Contributing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://github.com/BuildsVaibhav/otynx">GitHub</a></li>
+          <li><a href="https://github.com/BuildsVaibhav/otynx/issues">Report an issue</a></li>
+          <li><a href="https://github.com/BuildsVaibhav/otynx/releases">Releases</a></li>
+          <li><a href="https://github.com/BuildsVaibhav/otynx/blob/main/LICENSE">MIT licence</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Otynx · MIT licence</span>
+      <span>This site uses no cookies, no trackers and no third-party scripts.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
