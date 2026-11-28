@@ -35,14 +35,42 @@ def is_text_file(path: Path) -> bool:
     return b"\x00" not in start
 
 
-def is_never_read(path: Path) -> bool:
-    """True for anything inside a folder like ~/.ssh."""
-    return any(path.is_relative_to(private) for private in NEVER_READ_FOLDERS)
+def _private_roots() -> set[Path]:
+    """The never-read folders, both as written and with shortcuts followed."""
+    roots = set()
+    for private in NEVER_READ_FOLDERS:
+        roots.add(private)
+        try:
+            roots.add(private.resolve())
+        except (OSError, RuntimeError):
+            pass
+    return roots
+
+
+def is_never_read(path: Path, roots: set[Path] | None = None, always_follow: bool = True) -> bool:
+    """True for anything inside a folder like ~/.ssh, even when reached
+    through a shortcut (symlink) that lives somewhere else.
+
+    A project file can be a symlink pointing INTO ~/.ssh. Checking only the
+    link's own location would miss that, so we also check where it points
+    (path.resolve() follows the shortcut to the real file).
+    Following is slow on Windows, so the walker only does it for files that
+    really are shortcuts (always_follow=False).
+    """
+    roots = roots if roots is not None else _private_roots()
+    places = [path]
+    if always_follow or path.is_symlink():
+        try:
+            places.append(path.resolve())
+        except (OSError, RuntimeError):
+            return True   # can't tell where it really points: play safe, don't read it
+    return any(place.is_relative_to(root) for place in places for root in roots)
 
 
 def find_files(folder: Path) -> list[Path]:
     """Return every text file inside `folder` (at any depth) worth scanning."""
     found = []
+    private = _private_roots()   # worked out once per scan, not once per file
 
     # os.walk visits the folder, then every folder inside it, and so on.
     # For each one it gives us: its path, the names of its sub-folders,
@@ -56,14 +84,14 @@ def find_files(folder: Path) -> list[Path]:
         # (subfolders[:] = ... changes the list itself, which os.walk watches.)
         subfolders[:] = [
             name for name in subfolders
-            if name not in SKIP_FOLDERS and not is_never_read(current / name)
+            if name not in SKIP_FOLDERS and not is_never_read(current / name, private, always_follow=False)
         ]
 
         for name in filenames:
             path = current / name
 
-            # Never even peek inside ~/.ssh.
-            if is_never_read(path):
+            # Never even peek inside ~/.ssh, even through a shortcut.
+            if is_never_read(path, private, always_follow=False):
                 continue
 
             # Skip broken links and other things that aren't normal files.
