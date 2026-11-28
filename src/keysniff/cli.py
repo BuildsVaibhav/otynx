@@ -1,0 +1,72 @@
+"""The `keysniff scan` command.
+
+typer turns the scan() function below into a command: its parameters
+become the command's options, and its docstring becomes the --help text.
+"""
+
+import sys
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+from keysniff.report import print_report, to_json
+from keysniff.scanner import run_scan
+
+app = typer.Typer(
+    add_completion=False,
+    no_args_is_help=True,
+    help="KeySniff: see which secrets your AI agent could reach.",
+)
+
+
+@app.callback()
+def main() -> None:
+    """Sniff out the keys your AI agent could grab."""
+    # Having this callback makes `scan` a sub-command: `keysniff scan .`
+
+
+@app.command()
+def scan(
+    # Annotated[type, extra info] lets typer know how to treat each parameter.
+    folder: Annotated[
+        Path,
+        typer.Argument(help="The project folder to scan.", exists=True, file_okay=False, dir_okay=True),
+    ] = Path("."),
+    home: Annotated[
+        bool,
+        typer.Option("--home", help="Also check credential files in your home folder (~/.aws, ~/.kube, ...)."),
+    ] = False,
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Print the results as JSON instead of a coloured report."),
+    ] = False,
+    list_files: Annotated[
+        bool,
+        typer.Option("--list-files", help="Also print every file that was scanned."),
+    ] = False,
+) -> None:
+    """Scan FOLDER for secrets and risky AI-agent settings. Read-only and offline."""
+    _make_output_safe()
+    result = run_scan(folder, include_home=home)
+
+    if json_output:
+        typer.echo(to_json(result))
+    else:
+        if list_files:
+            for path in result.scanned_paths:
+                typer.echo(path)
+            typer.echo()
+        print_report(result)
+
+    # Exit code 1 = something CRITICAL was found (useful in CI and hooks).
+    raise typer.Exit(code=result.exit_code)
+
+
+def _make_output_safe() -> None:
+    """Some Windows terminals can't show symbols like '→'. Show '?' instead of crashing."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass

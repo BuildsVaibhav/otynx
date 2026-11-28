@@ -5,6 +5,7 @@ deleted afterwards. We build a tiny fake project in it, then check what
 find_files() returns.
 """
 
+from keysniff import walker
 from keysniff.walker import find_files
 
 
@@ -60,3 +61,14 @@ def test_skips_binary_files(tmp_path):
 
 def test_empty_folder_gives_empty_list(tmp_path):
     assert find_files(tmp_path) == []
+
+
+def test_never_reads_private_folders(tmp_path, monkeypatch):
+    # Pretend tmp_path/.ssh is your real ~/.ssh folder.
+    monkeypatch.setattr(walker, "NEVER_READ_FOLDERS", [tmp_path / ".ssh"])
+    make_file(tmp_path / ".ssh" / "id_rsa")
+    make_file(tmp_path / "app.py")
+
+    found = find_files(tmp_path)
+
+    assert names(found, tmp_path) == ["app.py"]

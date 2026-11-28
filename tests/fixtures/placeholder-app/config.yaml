@@ -1,0 +1,5 @@
+api_key: your-key-here
+github_token: changeme
+slack_token: xoxb-xxxxxxxxxxxxxxxx
+database_url: postgres://app:${DB_PASSWORD}@db:5432/app
+client_secret: <CLIENT_SECRET>
