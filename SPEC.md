@@ -253,7 +253,7 @@ About 1–2 hours a day gets v0.1 public in 6 weeks. Each week ends with somethi
 - [x] Set up `pyproject.toml`, a virtual environment, and `pytest`
 - [x] `walker.py`: list every text file in a folder, skipping `node_modules`, `.git`, `venv` and files over 1 MB
 - [x] Print the file list from a simple `keysniff scan .` command
-- [ ] Milestone: you run it on one of your own folders and it prints files
+- [x] Milestone: you run it on one of your own folders and it prints files
 
 **Week 2: First detectors** (learn: regular expressions, dataclasses)
 
@@ -269,7 +269,7 @@ About 1–2 hours a day gets v0.1 public in 6 weeks. Each week ends with somethi
 - [x] Add the remaining rules from the Detection rules table
 - [x] Placeholder skip list (`your-key-here`, `xxxx`, ...)
 - [x] `generic-secret` with a Shannon-entropy check (how random a string looks)
-- [ ] Run it on 3 real open-source repos and fix the false alarms
+- [x] Run it on 3 real open-source repos and fix the false alarms
 
 **Week 4: Agent configs + home folder** (learn: JSON/YAML parsing, `os.path.expanduser`)
 

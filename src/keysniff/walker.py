@@ -4,6 +4,7 @@ This is step 1 of the assembly line:
 walker.py -> detectors.py -> scoring.py -> report.py
 """
 
+import os
 from pathlib import Path
 
 # Folders we never look inside. A "set" is like a list, but it's
@@ -34,34 +35,48 @@ def is_text_file(path: Path) -> bool:
     return b"\x00" not in start
 
 
+def is_never_read(path: Path) -> bool:
+    """True for anything inside a folder like ~/.ssh."""
+    return any(path.is_relative_to(private) for private in NEVER_READ_FOLDERS)
+
+
 def find_files(folder: Path) -> list[Path]:
     """Return every text file inside `folder` (at any depth) worth scanning."""
     found = []
 
+    # os.walk visits the folder, then every folder inside it, and so on.
+    # For each one it gives us: its path, the names of its sub-folders,
+    # and the names of its files.
+    for current, subfolders, filenames in os.walk(folder):
+        current = Path(current)
+
+        # Remove the folders we skip from the list. os.walk then never goes
+        # inside them, which is MUCH faster than walking through all of
+        # node_modules only to throw every file away.
+        # (subfolders[:] = ... changes the list itself, which os.walk watches.)
+        subfolders[:] = [
+            name for name in subfolders
+            if name not in SKIP_FOLDERS and not is_never_read(current / name)
+        ]
+
+        for name in filenames:
+            path = current / name
+
+            # Never even peek inside ~/.ssh.
+            if is_never_read(path):
+                continue
+
+            # Skip broken links and other things that aren't normal files.
+            if not path.is_file():
+                continue
+
+            if path.stat().st_size > MAX_FILE_SIZE:
+                continue
+
+            if not is_text_file(path):
+                continue
+
+            found.append(path)
+
     # sorted() puts the paths in a fixed order, so results are predictable.
-    for path in sorted(folder.rglob("*")):
-        # The pieces of the path *below* the folder we were given,
-        # e.g. ("node_modules", "react", "index.js").
-        parts = path.relative_to(folder).parts
-
-        # Skip anything that sits inside a folder from SKIP_FOLDERS.
-        if any(part in SKIP_FOLDERS for part in parts):
-            continue
-
-        # Never even peek inside ~/.ssh.
-        if any(path.is_relative_to(private) for private in NEVER_READ_FOLDERS):
-            continue
-
-        # rglob also returns folders; we only want files.
-        if not path.is_file():
-            continue
-
-        if path.stat().st_size > MAX_FILE_SIZE:
-            continue
-
-        if not is_text_file(path):
-            continue
-
-        found.append(path)
-
-    return found
+    return sorted(found)

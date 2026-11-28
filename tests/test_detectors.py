@@ -108,6 +108,19 @@ def test_example_file_skips_generic_but_keeps_known_keys(tmp_path):
     assert [f.rule_id for f in findings] == ["aws-key"]
 
 
+def test_docs_skip_generic_but_keep_known_keys(tmp_path):
+    # Found while testing on Flask: its docs show sample SECRET_KEY values.
+    path = write(tmp_path / "docs" / "config.rst", f"SECRET_KEY = '{GENERIC_VALUE}'\nkey = {AWS_KEY}\n")
+    assert [f.rule_id for f in scan_file(path, tmp_path)] == ["aws-key"]
+
+
+def test_agent_instruction_files_are_fully_checked(tmp_path):
+    # Secrets pasted into CLAUDE.md / AGENTS.md must always be flagged.
+    for name in ["CLAUDE.md", "AGENTS.md"]:
+        path = write(tmp_path / name, f"Use API_SECRET={GENERIC_VALUE} to log in.\n")
+        assert [f.rule_id for f in scan_file(path, tmp_path)] == ["generic-secret"]
+
+
 def test_dot_env_is_auto_loaded(tmp_path):
     path = write(tmp_path / ".env", f"AWS_ACCESS_KEY_ID={AWS_KEY}\n")
     assert scan_file(path, tmp_path)[0].auto_loaded
