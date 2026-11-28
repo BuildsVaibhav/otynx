@@ -5,4 +5,4 @@ import keysniff
 
 def test_package_can_be_imported():
     # If the setup is right, Python can find our package and its version.
-    assert keysniff.__version__ == "0.0.1"
+    assert keysniff.__version__ == "0.1.0"

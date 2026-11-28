@@ -12,39 +12,16 @@ It scans a folder for secret keys and risky AI-agent settings, ranks them by
 how much damage they could do, and tells you how to fix each one.
 It's read-only, works offline and never sends anything anywhere.
 
-> Status: early development. Not on PyPI yet.
+![KeySniff scanning a project with a production database URL, a GitHub token in .mcp.json, loose Claude Code permissions and a Stripe test key](https://raw.githubusercontent.com/BuildsVaibhav/keysniff/main/docs/demo.svg)
 
 ## Quick start
 
 ```bash
-pip install -e .          # from a clone of this repo (PyPI release coming)
+pip install keysniff
 keysniff scan .           # scan the current folder
 ```
 
-```
-KeySniff v0.0.1  ·  scanned 5 files in my-app
-
-CRITICAL  .env:4                    Database URL with password (looks like production)
-          postgres://app:****@prod-db.internal:5432
-          → An agent could read, change or DELETE your database.
-          Fix: Move it to a secrets manager, or use a read-only dev database.
-
-HIGH      .mcp.json:10              GitHub token written inside MCP config
-          ghp_****e5F6
-          → An agent could push code or delete your repositories.
-          Fix: Load it from an environment variable instead, e.g. "${GITHUB_TOKEN}", ...
-
-MEDIUM    .claude/settings.json:4   Bash commands allowed with no deny rules
-          allow: "Bash"
-          → The agent can run rm -rf, DROP TABLE, etc. without asking.
-          Fix: Add deny rules for destructive commands, e.g. "Bash(rm:*)", ...
-
-LOW       config/test.json:2        Stripe TEST key (looks like test/dev)
-          sk_test_****Bn2m
-          → Test-only, little real damage.
-
-Score: 1 critical · 1 high · 1 medium · 1 low
-```
+Requires Python 3.11+. Status: v0.1.0, alpha. Feedback and new rules welcome!
 
 ## Options
 

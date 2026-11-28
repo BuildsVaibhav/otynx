@@ -27,6 +27,13 @@ SAFE_CLUES = re.compile(
 # Files like ".env.example" are templates, not real config.
 EXAMPLE_ENDINGS = (".example", ".sample", ".template", ".dist")
 
+# Documentation is full of sample values like SECRET_KEY = "192b9bdd...",
+# so in docs we only report keys with a known shape (AWS, GitHub, ...).
+DOC_ENDINGS = (".md", ".mdx", ".rst", ".adoc")
+
+# ...except instruction files that AI agents read every session.
+AGENT_INSTRUCTION_FILES = {"claude.md", "agents.md", "gemini.md", "copilot-instructions.md"}
+
 
 @dataclass
 class SecretMatch:
@@ -97,6 +104,12 @@ def is_example_file(path: Path) -> bool:
     """True for templates like '.env.example' or 'config.sample.json'."""
     name = path.name.lower()
     return name.endswith(EXAMPLE_ENDINGS) or ".example." in name or ".sample." in name
+
+
+def is_docs_file(path: Path) -> bool:
+    """True for documentation like README.md, but not CLAUDE.md or AGENTS.md."""
+    name = path.name.lower()
+    return name.endswith(DOC_ENDINGS) and name not in AGENT_INSTRUCTION_FILES
 
 
 def is_auto_loaded(path: Path) -> bool:
@@ -222,6 +235,7 @@ def scan_file(path: Path, root: Path) -> list[Finding]:
         path.relative_to(root).as_posix(),
         in_project=True,
         auto_loaded=is_auto_loaded(path),
-        # Templates like .env.example: only report keys with a known shape.
-        skip_generic=is_example_file(path),
+        # Templates (.env.example) and docs (README.md): only report keys
+        # with a known shape, not "possible secrets".
+        skip_generic=is_example_file(path) or is_docs_file(path),
     )
