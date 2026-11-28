@@ -1,6 +1,6 @@
 # Otynx
 
-*Sniff out the keys your AI agent could grab.*
+*Sniff out the keys your AI agent could grab.*  ·  [otynx.com](https://otynx.com)
 
 In April 2026 an AI coding agent fixing a small bug found an unrelated API
 token in a project file, and used it to delete a company's live database and
