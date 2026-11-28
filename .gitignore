@@ -1,0 +1,17 @@
+# Files Git should NOT save or upload.
+
+# The private toolbox (virtual environment) - it's big and anyone can rebuild it.
+.venv/
+
+# Files Python and pytest create automatically.
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Real secret files must never be uploaded.
+.env
+.env.*
+!.env.example

@@ -1,0 +1,35 @@
+# pyproject.toml is the "ID card" of the project.
+# It tells Python (and later PyPI) the project's name, version,
+# which Python it needs, and which other libraries it borrows.
+
+[build-system]
+# The tool that turns this folder into an installable package.
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keysniff"
+version = "0.0.1"
+description = "Sniff out the keys your AI agent could grab."
+readme = "README.md"
+requires-python = ">=3.11"
+# Libraries KeySniff itself needs to run (from SPEC.md "Tech stack").
+dependencies = [
+    "typer>=0.12",   # makes the `keysniff scan` command
+    "rich>=13",      # coloured terminal output
+    "pyyaml>=6",     # reads YAML files
+]
+
+[project.optional-dependencies]
+# Extra tools only needed while developing, not by users.
+dev = [
+    "pytest>=8",     # runs our tests
+]
+
+[tool.setuptools.packages.find]
+# Our code lives in src/, so look for packages there.
+where = ["src"]
+
+[tool.pytest.ini_options]
+# Tell pytest where the tests live.
+testpaths = ["tests"]
