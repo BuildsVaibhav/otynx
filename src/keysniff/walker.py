@@ -14,6 +14,10 @@ SKIP_FOLDERS = {"node_modules", ".git", "venv", ".venv"}
 # (The underscores are just to make the number easier to read.)
 MAX_FILE_SIZE = 1_000_000
 
+# Folders whose files we must NEVER open, even if someone scans their
+# whole home folder. (Safety rule: never read private SSH keys.)
+NEVER_READ_FOLDERS = [Path.home() / ".ssh"]
+
 
 def is_text_file(path: Path) -> bool:
     """Guess whether a file holds readable text (not a picture or program).
@@ -42,6 +46,10 @@ def find_files(folder: Path) -> list[Path]:
 
         # Skip anything that sits inside a folder from SKIP_FOLDERS.
         if any(part in SKIP_FOLDERS for part in parts):
+            continue
+
+        # Never even peek inside ~/.ssh.
+        if any(path.is_relative_to(private) for private in NEVER_READ_FOLDERS):
             continue
 
         # rglob also returns folders; we only want files.

@@ -20,6 +20,10 @@ dependencies = [
     "pyyaml>=6",     # reads YAML files
 ]
 
+[project.scripts]
+# Makes the `keysniff` command run the `app` in keysniff/cli.py.
+keysniff = "keysniff.cli:app"
+
 [project.optional-dependencies]
 # Extra tools only needed while developing, not by users.
 dev = [
