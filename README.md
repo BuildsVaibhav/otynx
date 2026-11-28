@@ -1,4 +1,4 @@
-# KeySniff
+# Otynx
 
 *Sniff out the keys your AI agent could grab.*
 
@@ -7,18 +7,18 @@ token in a project file, and used it to delete a company's live database and
 backups in 9 seconds. Rules in a prompt are suggestions: the only real
 protection is that dangerous keys aren't reachable in the first place.
 
-**KeySniff shows you what your agent can reach, before you let it loose.**
+**Otynx shows you what your agent can reach, before you let it loose.**
 It scans a folder for secret keys and risky AI-agent settings, ranks them by
 how much damage they could do, and tells you how to fix each one.
 It's read-only, works offline and never sends anything anywhere.
 
-![KeySniff scanning a project with a production database URL, a GitHub token in .mcp.json, loose Claude Code permissions and a Stripe test key](https://raw.githubusercontent.com/BuildsVaibhav/keysniff/main/docs/demo.svg)
+![Otynx scanning a project with a production database URL, a GitHub token in .mcp.json, loose Claude Code permissions and a Stripe test key](https://raw.githubusercontent.com/BuildsVaibhav/otynx/main/docs/demo.svg)
 
 ## Quick start
 
 ```bash
-pip install keysniff
-keysniff scan .           # scan the current folder
+pip install otynx
+otynx scan .           # scan the current folder
 ```
 
 Requires Python 3.11+. Status: v0.1.0, alpha. Feedback and new rules welcome!
@@ -27,13 +27,13 @@ Requires Python 3.11+. Status: v0.1.0, alpha. Feedback and new rules welcome!
 
 | Command | What it does |
 | --- | --- |
-| `keysniff scan <folder>` | Scan a project folder (default: `.`) |
+| `otynx scan <folder>` | Scan a project folder (default: `.`) |
 | `--home` | Also check credential files in your home folder: `~/.aws`, `~/.kube`, `~/.docker`, `~/.npmrc`, `~/.pypirc`, `~/.netrc`, `~/.git-credentials`, gcloud, Azure, and `~/.ssh` (only checks that key files *exist*, never reads them) |
 | `--json` | Print results as JSON for scripts and CI |
 | `--list-files` | Also list every file that was scanned |
 
 **Exit code:** `1` if anything is CRITICAL, otherwise `0`. Use it in CI or as a
-pre-agent hook. You can also run it with `python -m keysniff scan <folder>`.
+pre-agent hook. You can also run it with `python -m otynx scan <folder>`.
 
 ## What it checks
 
@@ -64,7 +64,7 @@ permissions aren't secrets, so they're always MEDIUM.
 
 ## Safety promises
 
-1. **Read-only.** KeySniff never edits, moves or deletes a file.
+1. **Read-only.** Otynx never edits, moves or deletes a file.
 2. **Offline.** No network calls, ever.
 3. **Masked.** Secrets are always shown masked, e.g. `sk_live_****9f2a`, in the
    terminal, in JSON and in errors.
@@ -84,6 +84,6 @@ pytest
 ```
 
 The full plan is in [SPEC.md](SPEC.md). To add a detection rule, add one
-`Rule(...)` to `src/keysniff/rules.py` and a must-find and must-ignore test to
+`Rule(...)` to `src/otynx/rules.py` and a must-find and must-ignore test to
 `tests/test_detectors.py`. Never put a real-looking secret in a file: build
 fake ones at runtime (see `tests/fake_secrets.py`).

@@ -1,7 +1,7 @@
-# KeySniff – instructions for Claude
+# Otynx – instructions for Claude
 
 ## Project
-KeySniff is a read-only, offline Python CLI that scans a folder for secrets
+Otynx is a read-only, offline Python CLI that scans a folder for secrets
 and risky AI-agent settings an agent could reach, and ranks them by damage.
 The full spec is in SPEC.md. Read it before starting any task.
 
@@ -28,4 +28,4 @@ and I'm learning the rest by reading and changing real code.
 
 ## Commands
 - Run tests: pytest
-- Run the tool: python -m keysniff scan <folder>
+- Run the tool: python -m otynx scan <folder>

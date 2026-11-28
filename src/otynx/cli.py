@@ -1,4 +1,4 @@
-"""The `keysniff scan` command.
+"""The `otynx scan` command.
 
 typer turns the scan() function below into a command: its parameters
 become the command's options, and its docstring becomes the --help text.
@@ -10,20 +10,20 @@ from typing import Annotated
 
 import typer
 
-from keysniff.report import print_report, to_json
-from keysniff.scanner import run_scan
+from otynx.report import print_report, to_json
+from otynx.scanner import run_scan
 
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
-    help="KeySniff: see which secrets your AI agent could reach.",
+    help="Otynx: see which secrets your AI agent could reach.",
 )
 
 
 @app.callback()
 def main() -> None:
     """Sniff out the keys your AI agent could grab."""
-    # Having this callback makes `scan` a sub-command: `keysniff scan .`
+    # Having this callback makes `scan` a sub-command: `otynx scan .`
 
 
 @app.command()

@@ -10,16 +10,16 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit   # only splits text apart - no internet
 
-from keysniff.detectors import (
+from otynx.detectors import (
     context_clues,
     find_line_number,
     fingerprint,
     is_placeholder,
     scan_text,
 )
-from keysniff.finding import Finding
-from keysniff.masking import mask
-from keysniff.rules import rule_by_id
+from otynx.finding import Finding
+from otynx.masking import mask
+from otynx.rules import rule_by_id
 
 # The fixed list of places we check, relative to the home folder.
 HOME_LOCATIONS = (

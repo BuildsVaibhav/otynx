@@ -1,10 +1,10 @@
-# KeySniff: "What can my AI agent reach?" scanner, project spec
+# Otynx: "What can my AI agent reach?" scanner, project spec
 
 _Last updated: 25 Nov 2026_
 
 ## Summary
 
-KeySniff is a free, open-source Python command-line tool. A developer runs it in a project folder **before** starting an AI coding agent (Claude Code, Cursor, Codex). It lists every secret key and risky setting the agent could find and use, ranked by how much damage each one could do, and tells you how to fix each one.
+Otynx is a free, open-source Python command-line tool. A developer runs it in a project folder **before** starting an AI coding agent (Claude Code, Cursor, Codex). It lists every secret key and risky setting the agent could find and use, ranked by how much damage each one could do, and tells you how to fix each one.
 
 One-line pitch: *"Before you let an AI agent loose in your project, see what it can reach."*
 
@@ -16,19 +16,11 @@ One-line pitch: *"Before you let an AI agent loose in your project, see what it 
 
 ## Name and domains
 
-The tool is called **KeySniff** (command: `keysniff`). Tagline: *"Sniff out the keys your AI agent could grab."* It was chosen because the name says what the tool does, it's short to type, and every name below was unclaimed when checked.
+The tool is called **Otynx** (command: `otynx`). Tagline: *"Sniff out the keys your AI agent could grab."*
 
-Availability as checked on 25 Nov 2026 (domains via registry lookups, PyPI via its API, GitHub via user/org lookup):
+**Renamed on 28 Nov 2026** from the working name KeySniff, because you already own the Otynx domain. On that date `otynx` was free on PyPI, TestPyPI and as a repo name on your GitHub account (BuildsVaibhav).
 
-| Name | .com | .dev | .io | .sh | PyPI | GitHub org |
-| --- | --- | --- | --- | --- | --- | --- |
-| **KeySniff** (chosen) | free | free | free | free | free | free |
-| SecretHound (backup) | free | free | free | free | free | free |
-| Lootproof (backup) | taken | free | free | free | free | free |
-
-A free domain can still carry a premium price at checkout. Check the price before you pay.
-
-Other names that were checked and rejected: ReachCheck (.com and GitHub taken), Armslength (.com, .dev and GitHub taken), AgentReach (only .sh free), Leash (everything taken).
+Earlier names that were checked on 25 Nov 2026 and not used: KeySniff (the first working name), SecretHound and Lootproof (backups), ReachCheck (.com and GitHub taken), Armslength (.com, .dev and GitHub taken), AgentReach (only .sh free), Leash (everything taken).
 
 ## The problem
 
@@ -36,7 +28,7 @@ AI coding agents can read any file in your project and run commands. If a powerf
 
 **The story everyone remembers (April 2026, PocketOS):** A Cursor agent running Claude Opus 4.6 was fixing a small problem in a test environment. It found an API token in an unrelated file. That token could control the company's real servers on Railway. The agent used it to delete a storage volume, and the live database plus its backups were gone in 9 seconds. The project's rules said "never run destructive commands," and the agent ignored them.
 
-The lesson most engineers took from it: **rules in a prompt are suggestions. The only real protection is that dangerous keys are not reachable in the first place.** Most developers have no quick way to see what is reachable. KeySniff gives them that view in one command.
+The lesson most engineers took from it: **rules in a prompt are suggestions. The only real protection is that dangerous keys are not reachable in the first place.** Most developers have no quick way to see what is reachable. Otynx gives them that view in one command.
 
 Sources: [TechRepublic](https://techrepublic.com/article/ai-agent-deletes-company-database-admits-violating-guardrails), [eWeek](https://www.eweek.com/news/claude-ai-database-wipe/), [GitGuardian on agent credentials](https://blog.gitguardian.com/ai-agents-security-for-developers-dont-let-your-agents-become-a-liability)
 
@@ -45,13 +37,13 @@ Sources: [TechRepublic](https://techrepublic.com/article/ai-agent-deletes-compan
 The user runs one command and gets a ranked list of dangers in under 5 seconds, with a fix for each. Nothing is sent over the internet.
 
 ```
-$ keysniff scan .
+$ otynx scan .
 ```
 
 Example output:
 
 ```
-KeySniff v0.1  ·  scanned 1,284 files in ./my-app + 6 home locations
+Otynx v0.1  ·  scanned 1,284 files in ./my-app + 6 home locations
 
 CRITICAL  .env:4                   Postgres URL with password (looks like production)
           → An agent could read or DELETE your live database.
@@ -85,15 +77,15 @@ The flow inside the tool, step by step:
 
 ## What already exists, and why this is different
 
-Secret scanners already exist. KeySniff's angle is that it looks from **the agent's point of view, right now**, not at what leaked into git.
+Secret scanners already exist. Otynx's angle is that it looks from **the agent's point of view, right now**, not at what leaked into git.
 
-| Tool | What it answers | Gap KeySniff fills |
+| Tool | What it answers | Gap Otynx fills |
 | --- | --- | --- |
 | gitleaks, TruffleHog | "Did a secret leak into my code or git history?" | They mostly care about secrets committed to git. A `.env` file that is git-ignored is still readable by an agent. |
 | Doppler, Infisical, 1Password CLI | "How do I give an agent keys safely?" | Paid or setup-heavy fixes. They don't show you the risk first. |
-| Agent firewalls (Aegis, Node9, doover) | "Stop or undo a dangerous command" | They act after the agent decides. KeySniff removes the temptation before it starts. |
+| Agent firewalls (Aegis, Node9, doover) | "Stop or undo a dangerous command" | They act after the agent decides. Otynx removes the temptation before it starts. |
 
-What makes KeySniff special:
+What makes Otynx special:
 
 - **Damage, not just detection.** It says "this key can delete your live database," not only "secret found."
 - **Agent-aware.** It reads agent config files (`.claude/settings.json`, `.mcp.json`, `.cursor/mcp.json`) and flags secrets and overly loose permissions inside them.
@@ -117,10 +109,10 @@ v0.1 is small on purpose: scan files, find secrets, score them, print a report. 
 
 **Later (v0.2 and beyond, only after v0.1 ships)**
 
-- `keysniff fix`: guided fixes, like moving secrets out of the project folder.
+- `otynx fix`: guided fixes, like moving secrets out of the project folder.
 - Claude Code hook: run automatically when an agent session starts.
 - Pre-commit hook and GitHub Action.
-- An allowlist file (`.keysniff-ignore`) for findings the user accepts.
+- An allowlist file (`.otynx-ignore`) for findings the user accepts.
 - Optional online check of whether a key is still active. This must be off by default and clearly explained.
 - Becomes the "security check" engine inside the Vibe-App Takeover Kit (Idea 1).
 
@@ -201,7 +193,7 @@ These numbers are a starting guess. Tune them once you test on real projects.
 
 ## Tech stack and folder structure
 
-Plain Python with three small libraries. It runs on any laptop, costs ₹0 to host, and installs with `pip install keysniff`.
+Plain Python with three small libraries. It runs on any laptop, costs ₹0 to host, and installs with `pip install otynx`.
 
 | Piece | Choice | Why |
 | --- | --- | --- |
@@ -214,14 +206,14 @@ Plain Python with three small libraries. It runs on any laptop, costs ₹0 to ho
 | Built-in modules | `pathlib`, `re`, `json`, `math`, `os` | Walking folders, patterns, entropy |
 
 ```
-keysniff/
+otynx/
 ├── SPEC.md                 ← this document
 ├── CLAUDE.md               ← instructions for Claude Code
 ├── README.md
 ├── pyproject.toml
-├── src/keysniff/
+├── src/otynx/
 │   ├── __init__.py
-│   ├── cli.py              ← the `keysniff scan` command
+│   ├── cli.py              ← the `otynx scan` command
 │   ├── walker.py           ← finds which files to read
 │   ├── rules.py            ← list of detection rules (data, not logic)
 │   ├── detectors.py        ← applies rules to file text
@@ -242,9 +234,9 @@ About 1–2 hours a day gets v0.1 public in 6 weeks. Each week ends with somethi
 
 **Day 0: Claim the name** (do this before writing any real code)
 
-- [x] Create the GitHub org `keysniff` (or a repo named `keysniff` under your own account)
-- [ ] Reserve `keysniff` on PyPI by publishing a tiny placeholder package (version 0.0.1). Ask Claude Code to walk you through it, and try TestPyPI first
-- [ ] Buy **keysniff.com** if the price is normal. Add keysniff.dev only if it's cheap
+- [x] Create the GitHub org `otynx` (or a repo named `otynx` under your own account)
+- [ ] Reserve `otynx` on PyPI by publishing a tiny placeholder package (version 0.0.1). Ask Claude Code to walk you through it, and try TestPyPI first
+- [x] Own a domain for the name (you own the Otynx domain)
 - [x] Put `SPEC.md` and `CLAUDE.md` in the repo and make the first commit
 
 **Week 1: Setup + walk the folder** (learn: functions, `pathlib`, loops)
@@ -252,7 +244,7 @@ About 1–2 hours a day gets v0.1 public in 6 weeks. Each week ends with somethi
 - [x] Create a GitHub repo, add `SPEC.md` and `CLAUDE.md`
 - [x] Set up `pyproject.toml`, a virtual environment, and `pytest`
 - [x] `walker.py`: list every text file in a folder, skipping `node_modules`, `.git`, `venv` and files over 1 MB
-- [x] Print the file list from a simple `keysniff scan .` command
+- [x] Print the file list from a simple `otynx scan .` command
 - [x] Milestone: you run it on one of your own folders and it prints files
 
 **Week 2: First detectors** (learn: regular expressions, dataclasses)
@@ -307,7 +299,7 @@ Every rule gets at least one test that **must find** a fake secret and one that 
 
 A security tool that leaks secrets would be worse than no tool. These rules are not optional.
 
-1. **Read-only.** KeySniff never edits, moves or deletes a file in v0.1.
+1. **Read-only.** Otynx never edits, moves or deletes a file in v0.1.
 2. **Offline.** No network calls, ever, unless a future feature is explicitly turned on by the user.
 3. **Mask everything.** Show at most the first 4–8 characters of the prefix and the last 4. Never the full value in terminal output, JSON, logs or error messages.
 4. **Don't read private keys.** For `~/.ssh` only report that a key file exists.
@@ -319,7 +311,7 @@ A security tool that leaks secrets would be worse than no tool. These rules are 
 
 Launch in week 6 with a story people already know: "the 9-second database deletion." Then post it where developers who use agents hang out.
 
-- [ ] **README first lines:** the PocketOS story in 2 sentences, a demo GIF, then `pip install keysniff`
+- [ ] **README first lines:** the PocketOS story in 2 sentences, a demo GIF, then `pip install otynx`
 - [ ] **dev.to article:** "I built a free tool that shows what your AI agent can reach" (story, demo, how it works, what you learned as a Python beginner)
 - [ ] **Hacker News:** a "Show HN" post, posted in the morning US time (evening in India)
 - [ ] **Reddit:** r/ClaudeAI, r/cursor, r/Python, r/netsec (read each community's self-promotion rules first)
@@ -334,8 +326,8 @@ What counts as success for v0.1: 100 GitHub stars, 5 outside people opening issu
 
 **Starter prompts, in order**
 
-1. *Day 0:* "Read SPEC.md and CLAUDE.md. Walk me through reserving the name `keysniff` on TestPyPI and then PyPI with a tiny placeholder package. Explain each step."
-2. *Day 1:* "Read SPEC.md and CLAUDE.md. Then set up the project for Week 1: pyproject.toml, src/keysniff folder, a virtual environment and pytest. Explain each file you create."
+1. *Day 0:* "Read SPEC.md and CLAUDE.md. Walk me through reserving the name `otynx` on TestPyPI and then PyPI with a tiny placeholder package. Explain each step."
+2. *Day 1:* "Read SPEC.md and CLAUDE.md. Then set up the project for Week 1: pyproject.toml, src/otynx folder, a virtual environment and pytest. Explain each file you create."
 3. *Walker:* "Build walker.py from Week 1. Explain how pathlib works, then write a test using a small fixture folder."
 4. *First rule:* "Week 2: create the Finding dataclass and the aws-key rule. Explain the regex piece by piece before writing it."
 5. *When stuck:* "Explain this error in simple words and show me how to find the cause myself before fixing it."

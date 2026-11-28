@@ -11,15 +11,15 @@ import json
 import re
 from pathlib import Path
 
-from keysniff.detectors import (
+from otynx.detectors import (
     context_clues,
     find_line_number,
     find_secrets_in_line,
     fingerprint,
     is_placeholder,
 )
-from keysniff.finding import Finding
-from keysniff.masking import mask
+from otynx.finding import Finding
+from otynx.masking import mask
 
 MCP_FILES = (".mcp.json", ".cursor/mcp.json", ".vscode/mcp.json")
 CLAUDE_SETTINGS_FILES = (".claude/settings.json", ".claude/settings.local.json")

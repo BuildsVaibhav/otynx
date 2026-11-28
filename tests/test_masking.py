@@ -1,7 +1,7 @@
 import pytest
 
 from fake_secrets import ALL_SECRETS, AWS_KEY, GENERIC_VALUE, OPENAI_KEY, STRIPE_LIVE
-from keysniff.masking import mask
+from otynx.masking import mask
 
 
 def test_keeps_known_prefix_and_last_four():

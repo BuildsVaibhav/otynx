@@ -1,6 +1,6 @@
 """Hide secrets before they are shown anywhere: sk_live_****9f2a.
 
-Safety rule: KeySniff must NEVER print, log or store a full secret.
+Safety rule: Otynx must NEVER print, log or store a full secret.
 Everything that shows a secret goes through mask() first.
 """
 

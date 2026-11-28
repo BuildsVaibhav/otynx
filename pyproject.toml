@@ -8,7 +8,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "keysniff"
+name = "otynx"
 version = "0.1.0"
 description = "Sniff out the keys your AI agent could grab: an offline scanner for secrets and risky AI-agent settings."
 readme = "README.md"
@@ -30,21 +30,21 @@ classifiers = [
     "Topic :: Security",
     "Topic :: Software Development :: Quality Assurance",
 ]
-# Libraries KeySniff itself needs to run (from SPEC.md "Tech stack").
+# Libraries Otynx itself needs to run (from SPEC.md "Tech stack").
 # (pyyaml isn't needed: YAML files are checked line by line as text.)
 dependencies = [
-    "typer>=0.12",   # makes the `keysniff scan` command
+    "typer>=0.12",   # makes the `otynx scan` command
     "rich>=13",      # coloured terminal output
 ]
 
 [project.urls]
-Homepage = "https://github.com/BuildsVaibhav/keysniff"
-Repository = "https://github.com/BuildsVaibhav/keysniff"
-Issues = "https://github.com/BuildsVaibhav/keysniff/issues"
+Homepage = "https://github.com/BuildsVaibhav/otynx"
+Repository = "https://github.com/BuildsVaibhav/otynx"
+Issues = "https://github.com/BuildsVaibhav/otynx/issues"
 
 [project.scripts]
-# Makes the `keysniff` command run the `app` in keysniff/cli.py.
-keysniff = "keysniff.cli:app"
+# Makes the `otynx` command run the `app` in otynx/cli.py.
+otynx = "otynx.cli:app"
 
 [project.optional-dependencies]
 # Extra tools only needed while developing, not by users.
