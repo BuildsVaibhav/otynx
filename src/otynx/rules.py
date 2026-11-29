@@ -54,7 +54,10 @@ RULES = [
         title="Database URL with password",
         pattern=re.compile(
             r"\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|mssql)://"
-            r"[^\s:/@'\"]+:(?P<secret>[^\s@'\"/]+)@[^\s/'\"?#]+"
+            # The user name may be empty (redis://:pass@host). The password runs
+            # to the LAST "@", so one containing "@" or "/" is hidden completely.
+            # (?!\d+[/?#]) skips a port: postgres://host:5432/db?email=a@b.com
+            r"[^\s:/'\"]{0,128}:(?!\d{1,5}[/?#])(?P<secret>[^\s'\"]{1,512})@[^\s/'\"?#@]+"
         ),
         base_points=DESTROYS,
         what_it_can_do="An agent could read, change or DELETE your database.",

@@ -20,7 +20,7 @@ from otynx.detectors import (
 from otynx.finding import Finding
 from otynx.masking import mask
 from otynx.rules import rule_by_id
-from otynx.walker import is_never_read
+from otynx.walker import read_text_safely
 
 # The fixed list of places we check, relative to the home folder.
 HOME_LOCATIONS = (
@@ -49,7 +49,7 @@ def check_home(home: Path) -> tuple[list[Finding], int]:
         checker = CHECKERS[relative]
         try:
             findings += checker(path, "~/" + relative)
-        except (OSError, ValueError, configparser.Error):
+        except (OSError, ValueError, RecursionError, configparser.Error):
             # A broken or unreadable file: skip it rather than crash.
             continue
     return findings, locations_found
@@ -61,10 +61,7 @@ def _home_finding(**fields) -> Finding:
 
 
 def _read(path: Path) -> str:
-    # e.g. ~/.npmrc could be a shortcut into ~/.ssh: never open those.
-    if is_never_read(path):
-        return ""
-    return path.read_text(encoding="utf-8", errors="replace")
+    return read_text_safely(path) or ""
 
 
 # ---------- one checker per location ----------
@@ -183,7 +180,7 @@ def check_docker(path: Path, display: str) -> list[Finding]:
         findings.append(
             _home_finding(
                 rule_id="docker-login",
-                title=f"Docker registry login ({registry})",
+                title=f"Docker registry login ({registry.rsplit('@', 1)[-1]})",   # no user:password@
                 file_path=display,
                 line_number=find_line_number(text, f'"{registry}"'),
                 masked_value="(saved login)",

@@ -16,6 +16,9 @@ from otynx.scanner import run_scan
 app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
+    # A crash report must never print variables: they can hold secrets.
+    # (Older typer versions print them unless told not to.)
+    pretty_exceptions_show_locals=False,
     help="Otynx: see which secrets your AI agent could reach.",
 )
 

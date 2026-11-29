@@ -7,11 +7,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from otynx.agent_config import check_agent_configs
-from otynx.detectors import scan_file
+from otynx.detectors import scan_project_text
 from otynx.finding import Finding
 from otynx.home import check_home
 from otynx.scoring import score_all
-from otynx.walker import find_files
+from otynx.walker import find_files, read_text_safely
 
 
 @dataclass
@@ -53,8 +53,13 @@ def run_scan(folder: Path, include_home: bool = False, home: Path | None = None)
     files = find_files(root)
 
     findings = check_agent_configs(root)
+    scanned = []
     for path in files:
-        findings += scan_file(path, root)
+        text = read_text_safely(path)
+        if text is None:
+            continue      # private, binary or unreadable
+        scanned.append(path)
+        findings += scan_project_text(text, path, root)
 
     home_locations = None
     if include_home:
@@ -68,8 +73,8 @@ def run_scan(folder: Path, include_home: bool = False, home: Path | None = None)
 
     return ScanResult(
         root=str(folder),
-        files_scanned=len(files),
+        files_scanned=len(scanned),
         findings=findings,
         home_locations=home_locations,
-        scanned_paths=[path.relative_to(root).as_posix() for path in files],
+        scanned_paths=[path.relative_to(root).as_posix() for path in scanned],
     )

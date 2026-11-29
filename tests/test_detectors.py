@@ -1,6 +1,8 @@
 """Every rule gets a test that MUST find a fake secret, and one that MUST
 ignore a placeholder (see "Testing plan" in SPEC.md)."""
 
+import time
+
 import pytest
 
 from conftest import write
@@ -146,3 +148,39 @@ def test_entropy():
 @pytest.mark.parametrize("value", ["your-key-here", "xxxxxxxx", "<API_KEY>", "changeme", "PASSWORD", "${TOKEN}"])
 def test_placeholders(value):
     assert is_placeholder(value)
+
+
+@pytest.mark.parametrize("password", [
+    "Abc@SecretTail99", "Abc/SecretTail99", "a@b@SecretTail99", "a?b#c@SecretTail99",
+    "p" * 600 + "@SecretTail99", "a'b@SecretTail99", "x@y'z@SecretTail99", "a b@SecretTail99",
+], ids=["at", "slash", "two-at", "query-marks", "very-long", "quote", "at-quote", "space"])
+@pytest.mark.parametrize("user", ["app", ""], ids=["user", "no-user"])
+def test_no_part_of_an_awkward_password_is_ever_shown(password, user):
+    line = f"URL=postgres://{user}:{password}@db.internal:5432/x"
+    for finding in scan_text(line, "a.env"):
+        assert "SecretTail99" not in finding.masked_value
+
+
+@pytest.mark.parametrize("password", ["Abc@SecretTail9", "Abc/SecretTail9"], ids=["at", "slash"])
+def test_passwords_with_special_characters_are_found(password):
+    finding = scan_text(f"URL=postgres://app:{password}@db.internal:5432/x", "a.env")[0]
+    assert finding.masked_value == "postgres://app:****@db.internal:5432"
+
+
+def test_redis_url_without_a_user_name_is_found():
+    assert scan_text("R=redis://:" + DB_PASSWORD + "@cache.internal:6379", "a.env")[0].rule_id == "db-url"
+
+
+def test_a_port_is_not_mistaken_for_a_password():
+    assert find_secrets_in_line("postgres://db.internal:5432/x?email=a@b.com") == []
+
+
+def test_utf16_env_file_is_scanned(tmp_path):
+    (tmp_path / ".env").write_bytes(f"KEY={AWS_KEY}\n".encode("utf-16"))
+    assert [f.rule_id for f in scan_file(tmp_path / ".env", tmp_path)] == ["aws-key"]
+
+
+def test_a_crafted_file_cannot_freeze_the_scan():
+    start = time.perf_counter()
+    assert len(find_secrets_in_line(("postgres://" + "a:b@c ") * 60_000)) == 60_000
+    assert time.perf_counter() - start < 15     # used to take over a minute

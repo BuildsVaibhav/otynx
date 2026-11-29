@@ -20,6 +20,7 @@ from otynx.detectors import (
 )
 from otynx.finding import Finding
 from otynx.masking import mask
+from otynx.walker import read_text_safely
 
 MCP_FILES = (".mcp.json", ".cursor/mcp.json", ".vscode/mcp.json")
 CLAUDE_SETTINGS_FILES = (".claude/settings.json", ".claude/settings.local.json")
@@ -55,13 +56,12 @@ def check_agent_configs(root: Path) -> list[Finding]:
 
 def load_json(path: Path) -> tuple[object, str]:
     """Return (parsed JSON or None, raw text). Broken JSON gives None."""
-    try:
-        text = path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    text = read_text_safely(path)
+    if text is None:
         return None, ""
     try:
         return json.loads(text), text
-    except ValueError:
+    except (ValueError, RecursionError):   # broken, or nested absurdly deep
         return None, text
 
 
@@ -147,6 +147,11 @@ def _secrets_in_mcp_value(key: str, value: str, server: str, display: str, text:
 
 # ---------- Claude Code settings ----------
 
+def _text_list(value: object) -> list[str]:
+    """Only the text items, and only if `value` really is a list."""
+    return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
+
+
 def check_claude_settings(path: Path, display: str) -> list[Finding]:
     """Flag very loose permissions in .claude/settings*.json."""
     data, text = load_json(path)
@@ -156,8 +161,8 @@ def check_claude_settings(path: Path, display: str) -> list[Finding]:
     permissions = data.get("permissions")
     if not isinstance(permissions, dict):
         permissions = {}
-    allow = [rule for rule in permissions.get("allow") or [] if isinstance(rule, str)]
-    deny = [rule for rule in permissions.get("deny") or [] if isinstance(rule, str)]
+    allow = _text_list(permissions.get("allow"))
+    deny = _text_list(permissions.get("deny"))
 
     findings = []
 

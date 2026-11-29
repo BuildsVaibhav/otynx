@@ -5,6 +5,7 @@ walker.py -> detectors.py -> scoring.py -> report.py
 """
 
 import os
+from functools import lru_cache
 from pathlib import Path
 
 # Folders we never look inside. A "set" is like a list, but it's
@@ -20,91 +21,116 @@ MAX_FILE_SIZE = 1_000_000
 NEVER_READ_FOLDERS = [Path.home() / ".ssh"]
 
 
-def is_text_file(path: Path) -> bool:
-    """Guess whether a file holds readable text (not a picture or program).
-
-    We peek at the first 1024 bytes. Binary files such as images almost
-    always contain a "zero byte" (\\x00) near the start; text files don't.
-    """
-    try:
-        with path.open("rb") as file:   # "rb" = read raw bytes
-            start = file.read(1024)
-    except OSError:
-        # The file couldn't be opened (locked, no permission, ...). Skip it.
-        return False
-    return b"\x00" not in start
+# Windows tools often save text as UTF-16, which starts with one of these marks.
+UTF16_MARKS = (b"\xff\xfe", b"\xfe\xff")
 
 
-def _private_roots() -> set[Path]:
+# lru_cache remembers answers, so we don't ask the disk the same thing for
+# every single file (following shortcuts is slow on Windows).
+@lru_cache(maxsize=None)
+def _real_folder(folder: Path) -> Path:
+    return folder.resolve()
+
+
+@lru_cache(maxsize=None)
+def _roots_for(folders: tuple[Path, ...]) -> tuple[Path, ...]:
     """The never-read folders, both as written and with shortcuts followed."""
-    roots = set()
-    for private in NEVER_READ_FOLDERS:
-        roots.add(private)
-        try:
-            roots.add(private.resolve())
-        except (OSError, RuntimeError):
-            pass
-    return roots
+    return tuple({place for folder in folders for place in (folder, folder.resolve())})
 
 
-def is_never_read(path: Path, roots: set[Path] | None = None, always_follow: bool = True) -> bool:
-    """True for anything inside a folder like ~/.ssh, even when reached
-    through a shortcut (symlink) that lives somewhere else.
+@lru_cache(maxsize=None)
+def _file_ids_for(folders: tuple[Path, ...]) -> frozenset[tuple[int, int]]:
+    """Identity numbers of the files in the never-read folders.
 
-    A project file can be a symlink pointing INTO ~/.ssh. Checking only the
-    link's own location would miss that, so we also check where it points
-    (path.resolve() follows the shortcut to the real file).
-    Following is slow on Windows, so the walker only does it for files that
-    really are shortcuts (always_follow=False).
+    A "hard link" is a second name for the same file, so its path gives
+    nothing away. Both names share one identity number, which we can compare.
+    stat() asks about a file without opening its contents.
     """
-    roots = roots if roots is not None else _private_roots()
-    places = [path]
-    if always_follow or path.is_symlink():
-        try:
-            places.append(path.resolve())
-        except (OSError, RuntimeError):
-            return True   # can't tell where it really points: play safe, don't read it
-    return any(place.is_relative_to(root) for place in places for root in roots)
+    ids = set()
+    for root in _roots_for(folders):
+        for current, _, names in os.walk(root):
+            for name in names:
+                try:
+                    info = os.stat(os.path.join(current, name))
+                except OSError:
+                    continue
+                ids.add((info.st_dev, info.st_ino))
+    return frozenset(ids)
+
+
+def is_never_read(path: Path) -> bool:
+    """True for anything inside a folder like ~/.ssh, however it was reached:
+    directly, or through a symlink, a Windows junction or a hard link."""
+    folders = tuple(NEVER_READ_FOLDERS)
+    try:
+        if not path.exists():
+            return False
+        real = path.resolve() if path.is_symlink() else _real_folder(path.parent) / path.name
+        info = path.stat()
+        roots = _roots_for(folders)
+        if any(place.is_relative_to(root) for place in (path, real) for root in roots):
+            return True
+        return info.st_nlink > 1 and (info.st_dev, info.st_ino) in _file_ids_for(folders)
+    except (OSError, RuntimeError):
+        return True   # can't tell what it really is: play safe, don't read it
+
+
+def read_text_safely(path: Path) -> str | None:
+    """The ONLY way Otynx opens a file. None means "don't read this one":
+    private, too big, not a normal file, unreadable, or not text."""
+    try:
+        if is_never_read(path) or not path.is_file() or path.stat().st_size > MAX_FILE_SIZE:
+            return None
+        data = path.read_bytes()
+    except OSError:
+        return None
+    if data.startswith(UTF16_MARKS):
+        return data.decode("utf-16", errors="replace")
+    if b"\x00" in data[:1024]:
+        return None           # a zero byte near the start: a picture or program
+    # utf-8-sig also removes the invisible mark some editors put first.
+    return data.decode("utf-8-sig", errors="replace")
+
+
+def _is_folder_shortcut(path: Path) -> bool:
+    """True for a symlink or Windows junction: it really lives somewhere else."""
+    try:
+        real = os.path.normcase(_real_folder(path))
+        return real != os.path.normcase(_real_folder(path.parent) / path.name)
+    except (OSError, RuntimeError):
+        return True
 
 
 def find_files(folder: Path) -> list[Path]:
-    """Return every text file inside `folder` (at any depth) worth scanning."""
+    """Return every file inside `folder` (at any depth) worth trying to read.
+
+    It doesn't open anything: read_text_safely() decides what may be read.
+    """
     found = []
-    private = _private_roots()   # worked out once per scan, not once per file
+    private = _roots_for(tuple(NEVER_READ_FOLDERS))
 
     # os.walk visits the folder, then every folder inside it, and so on.
-    # For each one it gives us: its path, the names of its sub-folders,
-    # and the names of its files.
-    for current, subfolders, filenames in os.walk(folder):
-        current = Path(current)
+    for where, subfolders, filenames in os.walk(folder):
+        current = Path(where)
+        if any(current.is_relative_to(root) for root in private):
+            subfolders[:] = []
+            continue
 
-        # Remove the folders we skip from the list. os.walk then never goes
-        # inside them, which is MUCH faster than walking through all of
-        # node_modules only to throw every file away.
-        # (subfolders[:] = ... changes the list itself, which os.walk watches.)
+        # Removing folders from this list stops os.walk from entering them.
+        # Folder shortcuts are never followed: they can lead into ~/.ssh,
+        # out of the project, or round in circles.
         subfolders[:] = [
             name for name in subfolders
-            if name not in SKIP_FOLDERS and not is_never_read(current / name, private, always_follow=False)
+            if name not in SKIP_FOLDERS and not _is_folder_shortcut(current / name)
         ]
 
         for name in filenames:
             path = current / name
-
-            # Never even peek inside ~/.ssh, even through a shortcut.
-            if is_never_read(path, private, always_follow=False):
+            try:
+                if path.is_file() and path.stat().st_size <= MAX_FILE_SIZE:
+                    found.append(path)
+            except OSError:
                 continue
-
-            # Skip broken links and other things that aren't normal files.
-            if not path.is_file():
-                continue
-
-            if path.stat().st_size > MAX_FILE_SIZE:
-                continue
-
-            if not is_text_file(path):
-                continue
-
-            found.append(path)
 
     # sorted() puts the paths in a fixed order, so results are predictable.
     return sorted(found)

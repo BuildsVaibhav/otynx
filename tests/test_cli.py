@@ -106,3 +106,7 @@ def test_report_strips_terminal_control_codes():
 
     assert "\x1b[2K" not in text and "\x1b[1A" not in text and "‮" not in text
     assert "?[2K?[1Aevil?.env:1" in text   # each control character became one "?"
+
+
+def test_crash_reports_never_print_variables():
+    assert app.pretty_exceptions_show_locals is False

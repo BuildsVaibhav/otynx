@@ -91,3 +91,13 @@ def test_narrow_allow_rules_are_fine(tmp_path):
 def test_bypass_permissions_mode(tmp_path):
     write(tmp_path / ".claude" / "settings.json", settings(mode="bypassPermissions"))
     assert [f.rule_id for f in check_agent_configs(tmp_path)] == ["agent-bypass-permissions"]
+
+
+def test_odd_settings_do_not_crash_or_hide_problems(tmp_path):
+    path = tmp_path / ".claude" / "settings.json"
+    write(path, '{"permissions": {"allow": 5, "deny": "x"}}')
+    assert check_agent_configs(tmp_path) == []
+    write(path, "[" * 200_000)
+    assert check_agent_configs(tmp_path) == []
+    write(path, "\ufeff" + settings(allow=["Bash"]))     # saved with an invisible mark
+    assert [f.rule_id for f in check_agent_configs(tmp_path)] == ["agent-loose-bash"]
