@@ -235,7 +235,7 @@ About 1–2 hours a day gets v0.1 public in 6 weeks. Each week ends with somethi
 **Day 0: Claim the name** (do this before writing any real code)
 
 - [x] Create the GitHub org `otynx` (or a repo named `otynx` under your own account)
-- [ ] Reserve `otynx` on PyPI by publishing a tiny placeholder package (version 0.0.1). Ask Claude Code to walk you through it, and try TestPyPI first
+- [x] Reserve `otynx` on PyPI (published 0.1.0 and 0.1.1 directly; TestPyPI was skipped)
 - [x] Own a domain for the name (you own the Otynx domain)
 - [x] Put `SPEC.md` and `CLAUDE.md` in the repo and make the first commit
 
@@ -280,7 +280,7 @@ About 1–2 hours a day gets v0.1 public in 6 weeks. Each week ends with somethi
 **Week 6: Polish + launch** (learn: packaging, writing docs)
 
 - [ ] README with a demo GIF, install steps and the PocketOS hook
-- [ ] Publish to PyPI (try TestPyPI first)
+- [x] Publish to PyPI (0.1.1 is the current version)
 - [ ] Tag release v0.1.0 on GitHub
 - [ ] Follow the Launch plan section
 

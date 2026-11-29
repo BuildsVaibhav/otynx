@@ -1,6 +1,6 @@
 # Otynx
 
-*Sniff out the keys your AI agent could grab.*  ·  [otynx.com](https://otynx.com)
+*Sniff out the keys your AI agent could grab.*
 
 In April 2026 an AI coding agent fixing a small bug found an unrelated API
 token in a project file, and used it to delete a company's live database and
@@ -21,7 +21,7 @@ pip install otynx
 otynx scan .           # scan the current folder
 ```
 
-Requires Python 3.11+. Status: v0.1.0, alpha. Feedback and new rules welcome!
+Requires Python 3.11+. Status: v0.1.1, alpha. Feedback and new rules welcome!
 
 ## Options
 
