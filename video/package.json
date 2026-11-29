@@ -1,7 +1,7 @@
 {
   "name": "otynx-video",
   "private": true,
-  "description": "Motion-graphics video for otynx.com, made with Remotion.",
+  "description": "Motion-graphics video for scan.otynx.com, made with Remotion.",
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts OtynxPromo out/otynx-master.mp4 --codec h264 --crf 17"
