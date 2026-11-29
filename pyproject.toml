@@ -9,7 +9,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "otynx"
-version = "0.1.0"
+version = "0.1.1"
 description = "Sniff out the keys your AI agent could grab: an offline scanner for secrets and risky AI-agent settings."
 readme = "README.md"
 license = "MIT"
@@ -38,7 +38,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://otynx.com"
+Homepage = "https://github.com/BuildsVaibhav/otynx"
 Repository = "https://github.com/BuildsVaibhav/otynx"
 Issues = "https://github.com/BuildsVaibhav/otynx/issues"
 
