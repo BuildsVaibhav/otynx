@@ -103,7 +103,7 @@
   <main id="main" class="doc">
 
     <section id="overview" aria-labelledby="overview-h">
-      <p class="eyebrow">Documentation · v0.1.2</p>
+      <p class="eyebrow">Documentation · v0.1.3</p>
       <h1 id="overview-h">What Otynx is</h1>
       <p class="lead">Otynx is a free, open-source command-line tool. You run it in a project folder <strong>before</strong> starting an AI coding agent (Claude Code, Cursor, Codex or any other). It lists every secret key and risky setting the agent could find and use, ranks them by how much damage each one could do, and tells you how to fix each one.</p>
       <p>AI coding agents can read any file in your project and run commands. If a powerful key is lying around, the agent may find it and use it, even when you told it not to. Rules in a prompt are suggestions; the only real protection is that dangerous keys aren't reachable in the first place. Otynx shows you what's reachable, in one command, without sending anything anywhere.</p>
@@ -377,7 +377,7 @@ otynx scan --help</code></pre></div>
       <p><code>otynx scan . --json</code> prints one JSON object and nothing else, so other programs can read it. The exit code works the same way.</p>
       <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code>{
   <span class="tok-p">"tool"</span>: <span class="tok-s">"otynx"</span>,
-  <span class="tok-p">"version"</span>: <span class="tok-s">"0.1.2"</span>,
+  <span class="tok-p">"version"</span>: <span class="tok-s">"0.1.3"</span>,
   <span class="tok-p">"root"</span>: <span class="tok-s">"."</span>,
   <span class="tok-p">"files_scanned"</span>: 5,
   <span class="tok-p">"home_locations"</span>: null,
@@ -534,8 +534,15 @@ AWS_KEY = <span class="tok-s">"AKIA"</span> + <span class="tok-s">"TESTONLY"</sp
 
     <section id="changelog" aria-labelledby="changelog-h">
       <h2 id="changelog-h">Changelog <a class="anchor" href="#changelog" aria-label="Link to this section">#</a></h2>
+      <h3>v0.1.3: more security fixes</h3>
+      <p><strong>Please upgrade:</strong> <code>pip install --upgrade otynx</code>.</p>
+      <ul>
+        <li>With <code>--home</code>, an unusual password in <code>~/.git-credentials</code> could be partly shown as the site name.</li>
+        <li>One broken line no longer hides the other logins in that file, and logins stored as a bare token are found.</li>
+        <li>Passwords that contain <code>&lt;</code> or <code>&gt;</code> are no longer mistaken for placeholders.</li>
+      </ul>
       <h3>v0.1.2: security fixes</h3>
-      <p><strong>Please upgrade:</strong> <code>pip install --upgrade otynx</code>. Versions 0.1.0 and 0.1.1 have these problems:</p>
+      <p>Versions 0.1.0 and 0.1.1 have these problems:</p>
       <ul>
         <li>Part of a database password containing <code>@</code> could be shown unmasked, in the report and in JSON. A Docker registry name containing a password could be too.</li>
         <li>Files in <code>~/.ssh</code> could be opened through a Windows junction, a hard link, or an agent-settings file that is a link.</li>

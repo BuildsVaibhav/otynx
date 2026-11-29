@@ -101,3 +101,18 @@ def test_docker_registry_name_never_shows_a_password(tmp_path):
     write(tmp_path / ".docker" / "config.json", json.dumps(config))
     findings, _ = check_home(tmp_path)
     assert findings[0].title == "Docker registry login (r.io)"
+
+
+def test_git_login_never_shows_part_of_the_password(tmp_path):
+    for password in ["%@%SecretTail99c/x", "a@b@SecretTail99", "SecretTail99@", "p#?SecretTail99"]:
+        write(tmp_path / ".git-credentials", f"https://u:{password}@github.com\n")
+        findings, _ = check_home(tmp_path)
+        assert findings[0].title == "Saved git login for github.com"
+        assert "SecretTail99" not in findings[0].masked_value
+
+
+def test_one_broken_git_line_does_not_hide_the_others(tmp_path):
+    write(tmp_path / ".git-credentials", f"https://u:p@[bad/x\nrubbish\nhttps://{GITHUB_TOKEN}@github.com\n")
+    findings, _ = check_home(tmp_path)
+    assert [f.line_number for f in findings] == [1, 3]
+    assert findings[1].title == "Saved git login for github.com"

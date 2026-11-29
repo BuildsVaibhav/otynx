@@ -75,7 +75,9 @@ def is_placeholder(value: str) -> bool:
     if lowered in PLACEHOLDER_VALUES:
         return True
     # A template like "{DB_PASSWORD}" (Python f-strings, .format(), ...).
-    if lowered.startswith("{") and lowered.endswith("}"):
+    # ...or a blank to fill in, like "<API_KEY>". (A real password may simply
+    # contain "<" or ">", so both have to wrap the whole value.)
+    if (lowered[:1], lowered[-1:]) in {("{", "}"), ("<", ">")}:
         return True
     return any(word in lowered for word in PLACEHOLDER_WORDS)
 

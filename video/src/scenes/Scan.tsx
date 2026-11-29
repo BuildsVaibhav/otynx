@@ -56,7 +56,7 @@ export const Scan: React.FC = () => {
 
               <Entrance delay={1.45} rise={14} from={1}>
                 <div style={{ ...mono, color: theme.colors.text, fontWeight: 700, marginTop: 10, marginBottom: 22 }}>
-                  Otynx v0.1.0  ·  scanned 5 files in ./my-app
+                  Otynx v0.1.3  ·  scanned 5 files in ./my-app
                 </div>
               </Entrance>
 
@@ -122,7 +122,7 @@ const ExitLine: React.FC<{ delay: number }> = ({ delay }) => (
   <Entrance delay={delay} rise={16} from={1}>
     <div style={{ ...mono, fontSize: 24, color: theme.colors.textDim, marginTop: 14 }}>
       <span style={{ color: theme.colors.critical, fontWeight: 700 }}>exit 1</span>
-      {"  ·  something CRITICAL was found, so your agent doesn't start yet"}
+      {"  ·  something CRITICAL was found: fix it before you start your agent"}
     </div>
   </Entrance>
 );

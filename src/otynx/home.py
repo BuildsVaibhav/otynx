@@ -7,8 +7,8 @@ Safety rule: we NEVER open files in ~/.ssh. We only look at their names.
 
 import configparser
 import json
+import re
 from pathlib import Path
-from urllib.parse import urlsplit   # only splits text apart - no internet
 
 from otynx.detectors import (
     context_clues,
@@ -229,20 +229,28 @@ def check_git_credentials(path: Path, display: str) -> list[Finding]:
     """~/.git-credentials has lines like https://user:TOKEN@github.com"""
     findings = []
     for number, line in enumerate(_read(path).splitlines(), start=1):
-        parts = urlsplit(line.strip())
-        if not parts.password:
+        _, found, rest = line.strip().partition("://")
+        # The LAST "@" separates the login from the site, so an "@" inside
+        # the password can't push part of it into the site name we show.
+        login, at, site = rest.rpartition("@")
+        if not found or not at:
             continue
+        user, colon, password = login.partition(":")
+        secret = password if colon else user     # https://TOKEN@github.com
+        if not secret or is_placeholder(secret):
+            continue
+        host = re.match(r"[A-Za-z0-9.-]+", site)
         findings.append(
             _home_finding(
                 rule_id="git-credentials",
-                title=f"Saved git login for {parts.hostname}",
+                title=f"Saved git login for {host.group(0) if host else 'a site'}",
                 file_path=display,
                 line_number=number,
-                masked_value=mask(parts.password),
+                masked_value=mask(secret),
                 what_it_can_do="An agent could push code or delete repositories as you.",
                 fix="Use a credential manager (e.g. Git Credential Manager) instead of the plain-text store.",
                 base_points=30,
-                fingerprint=fingerprint(parts.password),
+                fingerprint=fingerprint(secret),
             )
         )
     return findings
