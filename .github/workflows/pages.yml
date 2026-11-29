@@ -1,17 +1,9 @@
-# Publishes the website/ folder to GitHub Pages (otynx.com).
-# It runs when website files change on main, or by hand from the Actions tab.
-# While the repo is private it skips itself, because free GitHub Pages
-# needs a public repo.
-# Actions are pinned to exact commits (the comment says the version), so a
-# moved tag can never swap in different code.
-name: Deploy website
+# NOT in use: the website is hosted on Vercel (website/vercel.json).
+# Kept as a backup. It only runs if started by hand from the Actions tab.
+# Actions are pinned to exact commits, so a moved tag can't swap in other code.
+name: Deploy website (backup, GitHub Pages)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "website/**"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:

@@ -15,6 +15,7 @@ from pathlib import Path
 from otynx.finding import Finding
 from otynx.masking import mask
 from otynx.rules import PLACEHOLDER_VALUES, PLACEHOLDER_WORDS, RULES, Rule
+from otynx.walker import read_text_safely
 
 # Words near a secret that hint it's real ("live") or harmless ("safe").
 # (?<![a-z]) and (?![a-z]) stop "prod" matching inside "product".
@@ -134,6 +135,11 @@ def _shown(rule: Rule, match: re.Match, secret: str, start: int, end: int) -> st
         if not rule.has_secret_value:
             return whole                    # e.g. a private-key header line
         before = whole[: start - match.start()]
+        # An "@" later on the line means we can't be sure where the password
+        # ends, so show nothing after it rather than risk showing part of it.
+        rest_of_line = match.string[match.end(): match.end() + 4096].split("\n", 1)[0]
+        if "@" in rest_of_line:
+            return before + "****"
         after = whole[end - match.start():]
         return before + mask(secret) + after
     return mask(secret)
@@ -163,10 +169,13 @@ def find_secrets(text: str, skip_generic: bool = False) -> list[SecretMatch]:
             if rule.min_entropy is not None and not looks_random(secret, rule.min_entropy):
                 continue
             # A more specific rule (earlier in RULES) already found this spot.
-            if any(start < taken_end and taken_start < end for taken_start, taken_end in taken):
+            # (`taken` stays sorted and never overlaps, so only the two
+            # neighbours can clash: checking them all froze on crafted files.)
+            spot = bisect.bisect_left(taken, (start, end))
+            if any(start < taken_end and taken_start < end for taken_start, taken_end in taken[max(spot - 1, 0): spot + 1]):
                 continue
 
-            taken.append((start, end))
+            taken.insert(spot, (start, end))
             found.append(SecretMatch(rule, secret, start, end, _shown(rule, match, secret, start, end)))
 
     found.sort(key=lambda match: match.start)
@@ -225,11 +234,12 @@ def scan_text(
 
 def scan_file(path: Path, root: Path) -> list[Finding]:
     """Read one project file and find the secrets in it."""
-    try:
-        # errors="replace" turns unreadable bytes into "?" instead of crashing.
-        text = path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return []
+    text = read_text_safely(path)
+    return [] if text is None else scan_project_text(text, path, root)
+
+
+def scan_project_text(text: str, path: Path, root: Path) -> list[Finding]:
+    """Find the secrets in the text of one project file."""
     return scan_text(
         text,
         path.relative_to(root).as_posix(),

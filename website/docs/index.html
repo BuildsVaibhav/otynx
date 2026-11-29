@@ -103,7 +103,7 @@
   <main id="main" class="doc">
 
     <section id="overview" aria-labelledby="overview-h">
-      <p class="eyebrow">Documentation · v0.1.0</p>
+      <p class="eyebrow">Documentation · v0.1.2</p>
       <h1 id="overview-h">What Otynx is</h1>
       <p class="lead">Otynx is a free, open-source command-line tool. You run it in a project folder <strong>before</strong> starting an AI coding agent (Claude Code, Cursor, Codex or any other). It lists every secret key and risky setting the agent could find and use, ranks them by how much damage each one could do, and tells you how to fix each one.</p>
       <p>AI coding agents can read any file in your project and run commands. If a powerful key is lying around, the agent may find it and use it, even when you told it not to. Rules in a prompt are suggestions; the only real protection is that dangerous keys aren't reachable in the first place. Otynx shows you what's reachable, in one command, without sending anything anywhere.</p>
@@ -320,7 +320,7 @@ otynx scan --help</code></pre></div>
         <li><strong>Randomness check.</strong> <code>generic-secret</code> only fires when the value mixes letters and digits and has a Shannon entropy of at least 3.5 bits per character. In plain words: it has to <em>look</em> random, like a real key.</li>
         <li><strong>Values loaded from code</strong> such as <code>process.env.TOKEN</code> or <code>os.environ["TOKEN"]</code> don't count.</li>
       </ul>
-      <p>Before v0.1.0, Otynx was checked on its own code, about 1,470 files of popular Python libraries, and the Flask, Laravel and Vercel Commerce repositories. Every false alarm found there was fixed.</p>
+      <p>Before v0.1.0, Otynx was checked on its own code, about 1,470 files of popular Python libraries, and the Flask, Laravel and Vercel Commerce repositories. False alarms found there were fixed, though some will always remain.</p>
     </section>
 
     <section id="scoring" aria-labelledby="scoring-h">
@@ -377,7 +377,7 @@ otynx scan --help</code></pre></div>
       <p><code>otynx scan . --json</code> prints one JSON object and nothing else, so other programs can read it. The exit code works the same way.</p>
       <div class="code"><button class="copy" type="button" data-copy aria-label="Copy">Copy</button><pre><code>{
   <span class="tok-p">"tool"</span>: <span class="tok-s">"otynx"</span>,
-  <span class="tok-p">"version"</span>: <span class="tok-s">"0.1.0"</span>,
+  <span class="tok-p">"version"</span>: <span class="tok-s">"0.1.2"</span>,
   <span class="tok-p">"root"</span>: <span class="tok-s">"."</span>,
   <span class="tok-p">"files_scanned"</span>: 5,
   <span class="tok-p">"home_locations"</span>: null,
@@ -454,7 +454,7 @@ otynx scan .</code></pre></div>
         <li><strong>Read-only.</strong> Otynx never edits, moves or deletes a file.</li>
         <li><strong>Offline.</strong> No network calls, ever. (If a future feature ever needs the internet, it will be off by default and clearly explained.)</li>
         <li><strong>Mask everything.</strong> At most the public prefix and the last 4 characters, in the terminal, JSON and error messages.</li>
-        <li><strong>Don't read private keys.</strong> For <code>~/.ssh</code>, it only reports that key files exist. Tests check that no file there is ever opened.</li>
+        <li><strong>Don't read private keys.</strong> For <code>~/.ssh</code>, it only reports that key files exist. Every file is opened through one guarded function, tested against symlinks, junctions and hard links.</li>
         <li><strong>Your own machine only.</strong> Scan only projects and computers you own or are allowed to check.</li>
         <li><strong>Home folder is opt-in.</strong> Only with <code>--home</code>.</li>
         <li><strong>No telemetry.</strong> Otynx doesn't count users or send usage data. This website has no cookies, trackers or third-party scripts.</li>
@@ -534,6 +534,17 @@ AWS_KEY = <span class="tok-s">"AKIA"</span> + <span class="tok-s">"TESTONLY"</sp
 
     <section id="changelog" aria-labelledby="changelog-h">
       <h2 id="changelog-h">Changelog <a class="anchor" href="#changelog" aria-label="Link to this section">#</a></h2>
+      <h3>v0.1.2: security fixes</h3>
+      <p><strong>Please upgrade:</strong> <code>pip install --upgrade otynx</code>. Versions 0.1.0 and 0.1.1 have these problems:</p>
+      <ul>
+        <li>Part of a database password containing <code>@</code> could be shown unmasked, in the report and in JSON. A Docker registry name containing a password could be too.</li>
+        <li>Files in <code>~/.ssh</code> could be opened through a Windows junction, a hard link, or an agent-settings file that is a link.</li>
+        <li>Database passwords containing <code>/</code>, Redis URLs with no user name, and UTF-16 files were missed.</li>
+        <li>Crafted files could freeze or crash a scan.</li>
+        <li>With older versions of <code>typer</code>, a crash report could print variables.</li>
+      </ul>
+      <h3>v0.1.1</h3>
+      <ul><li>Corrected the project links.</li></ul>
       <h3>v0.1.0: first release</h3>
       <ul>
         <li><code>otynx scan</code> with <code>--home</code>, <code>--json</code> and <code>--list-files</code>.</li>
@@ -541,7 +552,7 @@ AWS_KEY = <span class="tok-s">"AKIA"</span> + <span class="tok-s">"TESTONLY"</sp
         <li>Home-folder checks for 10 credential locations; <code>~/.ssh</code> by file name only.</li>
         <li>Points-based danger levels, masked output, and exit code 1 on critical findings.</li>
         <li>False-alarm control: placeholders, templates, example files, docs and an entropy check.</li>
-        <li>115 automated tests.</li>
+        <li>Automated tests for every rule.</li>
       </ul>
       <p>All releases: <a href="https://github.com/BuildsVaibhav/otynx/releases">GitHub releases</a>.</p>
     </section>

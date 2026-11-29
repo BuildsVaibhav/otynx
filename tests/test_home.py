@@ -94,3 +94,10 @@ def test_docker_with_credential_helper_is_fine(tmp_path):
 def test_broken_file_does_not_crash(tmp_path):
     write(tmp_path / ".docker" / "config.json", "{ not json")
     assert check_home(tmp_path) == ([], 1)
+
+
+def test_docker_registry_name_never_shows_a_password(tmp_path):
+    config = {"auths": {"https://u:" + GENERIC_VALUE + "@r.io": {"auth": "x"}}}
+    write(tmp_path / ".docker" / "config.json", json.dumps(config))
+    findings, _ = check_home(tmp_path)
+    assert findings[0].title == "Docker registry login (r.io)"
