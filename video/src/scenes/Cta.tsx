@@ -1,4 +1,4 @@
-// Scene 4: the eye opens, "See what your AI agent can reach.", install command, scan.otynx.com.
+// Scene 4: the eye opens, "See what your AI agent can reach.", install command, otynx.com.
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { theme } from "../theme";
@@ -43,7 +43,7 @@ export const Cta: React.FC = () => {
           </Entrance>
           <Entrance delay={1.95} rise={26} from={0.92}>
             <div style={{ fontFamily: theme.fonts.mono, fontSize: 40, fontWeight: 800, color: theme.colors.text, letterSpacing: "-0.02em" }}>
-              scan.otynx.com
+              otynx.com
             </div>
           </Entrance>
         </div>

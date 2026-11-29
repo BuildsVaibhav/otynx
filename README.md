@@ -21,7 +21,7 @@ pip install otynx
 otynx scan .           # scan the current folder
 ```
 
-Requires Python 3.11+. Status: v0.1.2, alpha. Feedback and new rules welcome!
+Requires Python 3.11+. Status: v0.1.3, alpha. Feedback and new rules welcome!
 
 ## Options
 

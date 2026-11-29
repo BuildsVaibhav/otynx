@@ -184,3 +184,8 @@ def test_a_crafted_file_cannot_freeze_the_scan():
     start = time.perf_counter()
     assert len(find_secrets_in_line(("postgres://" + "a:b@c ") * 60_000)) == 60_000
     assert time.perf_counter() - start < 15     # used to take over a minute
+
+
+def test_a_password_containing_an_angle_bracket_is_not_a_placeholder():
+    assert find_secrets_in_line("U=postgres://app:" + "k9<Qz7>Lm2" + "@db.internal/x")
+    assert not find_secrets_in_line("U=postgres://app:<PASSWORD>@db.internal/x")

@@ -56,7 +56,7 @@ export const Scan: React.FC = () => {
 
               <Entrance delay={1.45} rise={14} from={1}>
                 <div style={{ ...mono, color: theme.colors.text, fontWeight: 700, marginTop: 10, marginBottom: 22 }}>
-                  Otynx v0.1.2  ·  scanned 5 files in ./my-app
+                  Otynx v0.1.3  ·  scanned 5 files in ./my-app
                 </div>
               </Entrance>
 

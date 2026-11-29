@@ -210,7 +210,7 @@ RULES = [
 PLACEHOLDER_WORDS = (
     "your-", "your_", "yourkey", "xxxx", "changeme", "change-me", "change_me",
     "example", "placeholder", "dummy", "redacted", "insert", "replace",
-    "<", ">", "${", "{{", "%(", "****", "...",
+    "${", "{{", "%(", "****", "...",
 )
 
 # If a value IS exactly one of these, it's a placeholder.
